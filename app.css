@@ -142,6 +142,8 @@ button.deck:active:not(:disabled){transform:rotate(13deg) scale(.97)}
 .peek{border-radius:8px}
 /* Keep each label anchored. A wide value such as Soft 18 expands to the right. */
 .house .peek,.players:not(.multiple) .peek{width:2.3em;flex:none;justify-content:flex-start}
+.house .with-chance .peek{width:clamp(2.3em,216px - 44cqw,5em);gap:6px}
+.bust-chance{font-size:clamp(11px,1.18cqw,14px);font-weight:650;letter-spacing:0;color:#ffe5ae;text-transform:none;white-space:nowrap;z-index:3}
 .peek>*{flex:none}
 .peek::after{content:"";position:absolute;inset:0;z-index:1}
 .house .peek::after{width:min(100%,calc(var(--w)*3.2));margin:auto}
@@ -532,6 +534,10 @@ form+details,form+p+details{margin-top:16px}
 }
 @media(max-height:499px){
   .game .crowded .house{top:0;left:3%;width:22%;--w:min(6cqw,calc(var(--height)*.21))}
+  .game .house .with-chance,.game .house .with-chance .peek{gap:5px}
+  .game .house .with-chance .peek{width:5em}
+  .game .crowded .house .with-chance .peek{width:7.5em}
+  .game .crowded .with-chance .bust-chance{font-size:10px}
   .game .crowded .players{
     top:7%;bottom:7%;left:26%;width:70%;
     --mini-height:min(10cqw,calc(var(--height)*.42 - 38px));
