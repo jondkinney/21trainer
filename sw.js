@@ -1,5 +1,5 @@
 const prefix = '21trainer:' + self.registration.scope + ':'
-const current = prefix + '6f528a480e089d7d'
+const current = prefix + '6be55993f251f759'
 const files = ["./app.css","./app.js","./dm-sans.woff2","./felt.png","./font-license.txt","./icon-180.png","./icon-192.png","./icon-512.png","./icon.svg","./index.html","./manifest.webmanifest"]
 
 self.addEventListener('install', event => {

@@ -77,6 +77,15 @@ main{margin:0 var(--safe-r) 0 var(--safe-l);padding:0 var(--margin) calc(var(--n
 .metrics .i-flame{color:#ffad70}
 .metrics .i-target{color:var(--gold)}
 .metrics .i-checkCircle{color:var(--mint)}
+.shoe-level{min-height:42px;gap:5px}
+.shoe-level .i-down{width:13px;height:13px;color:var(--gold)}
+.shoe-level .shoe-art{display:none;width:46px;height:34px}
+.shoe-picture{margin:10px auto 14px;padding:12px;border-radius:14px;background:radial-gradient(ellipse at 50% 10%,#157252,#08332a);box-shadow:inset 0 1px 0 #ffffff28}
+.shoe-picture .shoe-art{height:clamp(124px,21dvh,190px);width:100%;filter:drop-shadow(0 7px 5px #001c17a8)}
+.shoe-picture.compact{margin-bottom:0}
+.shoe-picture.compact .shoe-art{height:clamp(72px,14dvh,125px)}
+.shoe-picture.compact+p{text-align:center}
+dialog[data-kind=quiz] details{text-align:center}
 
 /* The playing surface and both card fans scale with the space available. */
 .felt{
@@ -95,6 +104,9 @@ main{margin:0 var(--safe-r) 0 var(--safe-l);padding:0 var(--margin) calc(var(--n
 .rail:not(.inner):before{left:2px}
 .rail:not(.inner):after{right:-9px}
 .deck{width:min(calc(var(--w) * .83),11cqw);position:absolute;top:12%;right:7%;transform:rotate(13deg);filter:drop-shadow(1px 10px 7px #00130dc9)}
+button.deck{z-index:2;border-radius:9%}
+button.deck::after{content:"";position:absolute;inset:-6px -6px -14px}
+button.deck:active:not(:disabled){transform:rotate(13deg) scale(.97)}
 .deck .card{box-shadow:0 1px #d4ccbb,0 2px #9d968c,0 3px #eee9d8,0 4px #b9b2a4,0 6px #edeada,0 7px #a8a395,0 9px #eae6d9,0 10px #ada796,0 12px #e5e1d8,0 13px #b6ac9b}
 .chips{width:min(calc(var(--w)*1.68),20cqw);position:absolute;bottom:7.8%;left:5.4%;filter:drop-shadow(0 7px 5px #00130daa)}
 .print{position:absolute;width:min(101%,calc(var(--height)*1.86));left:50%;top:50%;transform:translate(-50%,-41%);color:#f4d78c;opacity:.49;z-index:-1}
@@ -107,9 +119,15 @@ main{margin:0 var(--safe-r) 0 var(--safe-l);padding:0 var(--margin) calc(var(--n
 .house,.player{flex-direction:column;gap:calc(var(--height)*.031)}
 .house{top:6.2%}
 .players{bottom:6.2%;gap:8%}
-.player{display:flex;align-items:center}
+.player{display:flex;align-items:center;position:relative}
 .hand-label{font-size:clamp(12px,1.28cqw,14px);font-weight:700;text-transform:uppercase;letter-spacing:.16em;display:flex;align-items:center;justify-content:center;gap:12px;color:#f4f5e9;line-height:1;height:26px}
 .hand-label b{background:#03291ed9;color:#fff3cf;border:1px solid #ffe0a455;font-weight:700;font-size:15px;letter-spacing:.01em;text-transform:none;padding:5px 10px;border-radius:9px;min-width:31px;text-align:center}
+.peek{border-radius:8px}
+.peek::after{content:"";position:absolute;inset:0;z-index:1}
+.house .peek::after{width:min(100%,calc(var(--w)*3.2));margin:auto}
+.peek:active:not(:disabled){transform:none}
+.peek-icon{display:grid;place-items:center;background:#03291ed9;border:1px solid #ffe0a455;color:#ffe19f;border-radius:8px;width:2.3em;height:1.75em;font-size:inherit}
+.peek-icon .icon{width:1.45em;height:1.45em}
 .multiple{--w:min(calc(var(--height) * .188), 13.5cqw)}
 .multiple:has(.turn) .player:not(.turn){opacity:.64}
 .multiple .turn .hand-label{color:#ffe19f}
@@ -194,6 +212,7 @@ dialog[open]{animation:open .14s ease-out}
 dialog::backdrop{background:#040908b0;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 body:has(dialog[open]){overflow:hidden}
 dialog[data-kind=chart]{width:min(560px,calc(100% - 20px - var(--safe-l) - var(--safe-r)));padding:10px 15px 14px}
+dialog[data-kind=chart] h2[autofocus]:focus{outline:none}
 dialog[data-kind=chart] .chart{height:min(702px,calc(var(--vh) - 170px))}
 dialog .tiles b{font-size:22px}
 dialog .tiles>div{background:#ffffff06}
@@ -235,7 +254,8 @@ legend{margin-bottom:12px}
 summary{cursor:pointer;color:var(--gold);padding:13px 0;font-weight:650}
 form+details,form+p+details{margin-top:16px}
 @media (hover:hover){
-  button:not(:disabled):hover{filter:brightness(1.08)}
+  /* Filtering the peek button would shrink its hit area to the badge. */
+  button:not(:disabled,.peek):hover,.peek:hover>*{filter:brightness(1.08)}
   .plain:hover,.below button:hover,.nav-button:hover,.availability:hover{color:var(--ink)}
   .icon-button:hover,.review-row:hover{background:#ffffff0a}
 }
@@ -468,6 +488,33 @@ form+details,form+p+details{margin-top:16px}
   .game .crowded .tag{left:4%;top:8%}
   .game .crowded .hand-number:before{content:"#"}
   .game .crowded .player .fan{--w:min(calc(var(--height)*.34),calc(60cqw / var(--columns) / var(--span)))}
+}
+
+/* Keep the shoe beside the dealer, or in the toolbar when the cards need the whole table. */
+.felt button.shoe-stack{right:4%;top:8%;width:min(22cqw,calc(var(--height)*.38));height:25%;transform:none;filter:drop-shadow(1px 6px 4px #001a12aa)}
+.felt button.shoe-stack:active:not(:disabled){transform:scale(.97)}
+.shoe-stack .shoe-art{height:100%;width:100%}
+@container(max-width:735px){
+  .game .crowded .deck.shoe-stack{display:flex;height:20%}
+  .game .felt:has(.house .slot:nth-child(3)) .shoe-stack{display:none}
+  .toolbar:has(+ .felt .house .slot:nth-child(3)) .shoe-level .shoe-art{display:block}
+}
+@container(max-width:396px){
+  .toolbar:has(.shoe-level){gap:6px}
+  .toolbar .shoe-level{gap:3px}
+  .toolbar .shoe-level .shoe-art{width:34px}
+}
+@container(max-width:360px){
+  .toolbar:has(+ .felt .house .slot:nth-child(3)) .i-help{display:none}
+}
+@container(max-width:340px){
+  .toolbar .shoe-level .i-down{display:none}
+  .end .primary{font-size:13px;gap:4px}
+  .end .primary .icon{width:16px}
+}
+@media(max-height:499px){
+  .game .felt .deck.shoe-stack{display:none}
+  .shoe-level .shoe-art{display:block}
 }
 
 [aria-description]{-webkit-touch-callout:none}
