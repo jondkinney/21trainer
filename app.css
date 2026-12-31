@@ -199,6 +199,16 @@ dialog .tiles b{font-size:22px}
 dialog .tiles>div{background:#ffffff06}
 dialog h2{font-size:22px}
 .explanation{font-size:17px;color:var(--ink)}
+.consequence{margin:8px 0 0;text-align:center}
+dialog[data-kind=correction] .plain{margin-top:4px}
+@media(max-height:500px){
+  dialog[data-kind=correction]{padding:10px 18px;width:min(560px,calc(100% - 22px - var(--safe-l) - var(--safe-r)))}
+  dialog[data-kind=correction] :is(.tiles,p){margin:6px 0}
+  dialog[data-kind=correction] .tiles>div{padding:5px 10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  dialog[data-kind=correction] .tiles b{font-size:18px}
+  dialog[data-kind=correction] .explanation{font-size:15px}
+  dialog[data-kind=correction] .fill{min-height:42px;margin-top:0}
+}
 .eyebrow{font-size:15px}
 .fine{font-size:13px;display:flex;align-items:center;gap:7px}
 .setting{padding:16px 0;width:100%;white-space:normal;text-align:left;font-size:16px}
