@@ -1,12 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#092d25"/>
-  <g transform="rotate(-15 215 258)">
-    <rect x="116" y="130" width="179" height="252" rx="24" fill="#d79f4e"/>
-    <rect x="129" y="143" width="153" height="226" rx="16" fill="none" stroke="#103328" stroke-width="5"/>
-  </g>
-  <g transform="rotate(11 293 256)">
-    <rect x="191" y="113" width="197" height="278" rx="26" fill="#ffe2a0" stroke="#092d25" stroke-width="12"/>
-    <path fill="#10281f" d="M288 175Q294 186 332 219C391 276 330 314 297 285Q298 307 316 322H260Q278 307 279 285C246 314 185 276 244 219Q282 186 288 175Z"/>
-    <path fill="#ffe2a0" d="M288 224L299 245 288 266 277 245Z"/>
+  <defs>
+    <radialGradient id="velvet" cx=".37" cy=".23" r=".86">
+      <stop stop-color="#12604a"/><stop offset="1" stop-color="#06251f"/>
+    </radialGradient>
+    <linearGradient id="ivory" x2=".6" y2="1">
+      <stop stop-color="#fff4cc"/><stop offset=".67" stop-color="#ffd78e"/><stop offset="1" stop-color="#edab56"/>
+    </linearGradient>
+    <linearGradient id="red-dice" x2=".3" y2="1">
+      <stop stop-color="#ff7162"/><stop offset=".44" stop-color="#ef4146"/><stop offset="1" stop-color="#bc1b35"/>
+    </linearGradient>
+    <g id="four">
+      <rect x="-70" y="-66" width="140" height="140" rx="29" fill="#761527" stroke="#082a24" stroke-width="15"/>
+      <rect x="-67" y="-69" width="134" height="132" rx="26" fill="url(#red-dice)" stroke="#ff9f85" stroke-width="4"/>
+      <g fill="#fff6df">
+        <circle cx="-32" cy="-35" r="16"/><circle cx="32" cy="-35" r="16"/>
+        <circle cx="-32" cy="29" r="16"/><circle cx="32" cy="29" r="16"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="512" height="512" fill="url(#velvet)"/>
+  <g id="hard-eight">
+    <g transform="rotate(-13 211 253)">
+      <rect x="106" y="109" width="211" height="291" rx="28" fill="#ac6b34"/>
+      <rect x="106" y="101" width="211" height="291" rx="28" fill="url(#ivory)"/>
+      <g fill="#0c332d">
+        <path d="M187 175C175 197 133 218 133 250a29 29 0 0 0 49 21q-1 18-18 32h46q-17-14-18-32a29 29 0 0 0 49-21c0-32-42-53-54-75Z"/>
+        <path fill-rule="evenodd" d="M128 165l14-42h12l14 42h-11l-2-8h-14l-2 8Zm15-16h10l-5-17Z"/>
+      </g>
+    </g>
+    <use href="#four" transform="translate(333 192) rotate(14)"/>
+    <use href="#four" transform="translate(310 331) rotate(-9)"/>
   </g>
 </svg>
