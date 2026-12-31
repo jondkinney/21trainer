@@ -5,7 +5,8 @@
   --gold:#f4cf8b;--mint:#7ce3b3;--red:#ff8980;--blue:#a0c3ff;
   --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
   --safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);
-  --vh:calc(100dvh - var(--safe-t) - var(--safe-b));
+  --table-bottom:var(--safe-b);
+  --vh:calc(100dvh - var(--safe-t) - var(--table-bottom));
   --header:76px;--margin:36px;--nav:0px;
   font:500 15px/1.5 DM,system-ui,sans-serif;
   background:var(--bg);color:var(--ink);
@@ -57,7 +58,12 @@ nav{gap:32px;height:100%}
 #update-message:empty{display:none}
 #update-message{padding-bottom:12px;color:var(--gold)}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px #7ce3b344}
-main{margin:0 var(--safe-r) 0 var(--safe-l);padding:0 var(--margin) calc(var(--nav) + var(--safe-b))}
+main{margin:0 var(--safe-r) 0 var(--safe-l);padding:0 var(--margin) calc(var(--nav) + var(--table-bottom))}
+body:is([data-game=blackjack],[data-game=craps]){display:flex;flex-direction:column}
+body:is([data-game=blackjack],[data-game=craps]) main{
+  flex:1;margin:0;
+  padding-inline:calc(var(--safe-l) + var(--margin)) calc(var(--safe-r) + var(--margin))
+}
 .felt{
   --inset:13px;--radius:28px;
   height:var(--height);width:100%;position:relative;overflow:hidden;isolation:isolate;
@@ -76,12 +82,29 @@ main{margin:0 var(--safe-r) 0 var(--safe-l);padding:0 var(--margin) calc(var(--n
 .switch:after{content:"";position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:100%;background:var(--ink);transition:transform .15s}
 [aria-checked=true] .switch{background:var(--mint)}
 [aria-checked=true] .switch:after{transform:translateX(15px);background:#17281f}
-.reference,dialog,.panel,.tiles>div,.pay-example{background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.reference,.dialog-panel,.panel,.tiles>div,.pay-example{background:var(--panel);border:1px solid var(--line);border-radius:18px}
 .reference-head .icon-button,.dialog-head .icon-button{margin-right:-9px}
-dialog{padding:22px 26px 24px;color:var(--ink);width:min(448px,calc(100% - 28px - var(--safe-l) - var(--safe-r)));max-width:none;max-height:calc(var(--vh) - 24px);box-shadow:0 18px 75px #0007;overscroll-behavior:contain;top:calc(var(--safe-t) - var(--safe-b));left:calc(var(--safe-l) - var(--safe-r))}
-dialog[open]{animation:open .14s ease-out}
+/* The entire screen, including the space below the nav, is a tap target.
+   Only the panel needs safe gutters. Equal side gutters keep it centered. */
+dialog{
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;padding:var(--safe-t) max(var(--safe-l),var(--safe-r)) var(--safe-b);
+  background:transparent;color:var(--ink);border:0;overflow:hidden;touch-action:manipulation
+}
+dialog[open]{display:flex;align-items:center;justify-content:center}
+.dialog-panel{
+  width:min(448px,100% - 28px);max-height:calc(100% - 24px);padding:22px 26px 24px;
+  overflow:auto;overscroll-behavior:contain;box-shadow:0 18px 75px #0007;animation:open .14s ease-out
+}
 @keyframes open{from{opacity:.3;transform:translateY(8px)}}
-dialog::backdrop{background:#040908b0;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+dialog::backdrop{background:transparent}
+dialog::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:#040908b0;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  opacity:var(--shade,1)
+}
+dialog[data-motion=returning]::before,dialog[data-motion=leaving]::before{transition:opacity .19s ease-out}
+dialog[data-motion] .dialog-panel{will-change:transform}
 body:has(dialog[open]){overflow:hidden}
 dialog h2{font-size:22px}
 .fine{font-size:13px;display:flex;align-items:center;gap:7px}
@@ -122,7 +145,7 @@ dialog h2{font-size:22px}
   .brand svg{width:30px}
   .availability{font-size:11px;gap:6px}
   .availability:after{margin-left:2px}
-  dialog{padding:16px 18px}
+  .dialog-panel{padding:16px 18px}
 }
 @media(max-height:700px) and (min-height:500px){
   :root{--header:50px;--nav:54px}
@@ -131,6 +154,9 @@ dialog h2{font-size:22px}
   :root{--nav:0px}
 }
 @media (pointer:coarse) and (orientation:landscape) and (min-width:800px) and (max-width:1050px) and (min-height:500px) and (max-height:700px){
+  /* Duo keeps reporting a bottom inset when system controls move to the side. */
+  :root{--table-bottom:min(7px,var(--safe-b))}
+  dialog{padding-block:max(var(--safe-t),var(--table-bottom))}
   #header{padding-top:calc(var(--safe-t) + 7px)}
   .bar{padding-inline:max(var(--margin),20px)}
 }
@@ -414,7 +440,7 @@ kbd{font:650 13px/1 DM,sans-serif;display:inline-grid;place-items:center;width:2
 .reset{margin-top:20px}
 .values{display:flex;gap:6px;flex-wrap:wrap}
 .values span{background:#ffffff0c;padding:6px 9px;border-radius:7px;font-size:14px}
-dialog[data-kind=chart]{width:min(560px,calc(100% - 20px - var(--safe-l) - var(--safe-r)));padding:10px 15px 14px}
+dialog[data-kind=chart] .dialog-panel{user-select:none;-webkit-user-select:none;cursor:grab;width:min(560px,100% - 20px);padding:10px 15px 14px}
 dialog[data-kind=chart] h2[autofocus]:focus{outline:none}
 dialog[data-kind=chart] .chart{height:min(702px,calc(var(--vh) - 170px))}
 dialog .tiles b{font-size:22px}
@@ -423,7 +449,7 @@ dialog .tiles>div{background:#ffffff06}
 .consequence{margin:8px 0 0;text-align:center}
 dialog[data-kind=correction] .plain{margin-top:4px}
 @media(max-height:500px){
-  dialog[data-kind=correction]{padding:10px 18px;width:min(560px,calc(100% - 22px - var(--safe-l) - var(--safe-r)))}
+  dialog[data-kind=correction] .dialog-panel{padding:10px 18px;width:min(560px,100% - 22px)}
   dialog[data-kind=correction] :is(.tiles,p){margin:6px 0}
   dialog[data-kind=correction] .tiles>div{padding:5px 10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
   dialog[data-kind=correction] .tiles b{font-size:18px}
@@ -476,7 +502,7 @@ form+details,form+p+details{margin-top:16px}
 @media(max-height:700px) and (min-height:500px){
   .layout{--tools:50px;--buttons:58px;--gap:9px;--spare:1px;--under:46px}
   .chart{border-spacing:2px 1px;font-size:11.5px}
-  dialog[data-kind=chart]{padding:3px 12px 8px}
+  dialog[data-kind=chart] .dialog-panel{padding:3px 12px 8px}
   dialog[data-kind=chart] .chart{height:calc(var(--vh) - 148px)}
   .legend{padding:3px 0 6px}
 }
@@ -494,7 +520,7 @@ form+details,form+p+details{margin-top:16px}
 @media (pointer:coarse) and (orientation:landscape) and (min-width:800px) and (max-width:1050px) and (min-height:500px) and (max-height:700px){
   .layout.side .below{height:44px}
   .layout.side .reference{margin-top:5px}
-  .layout:not(.side){--vh:calc(100dvh - var(--safe-t) - var(--safe-b) - 7px)}
+  .layout:not(.side){--vh:calc(100dvh - var(--safe-t) - var(--table-bottom) - 7px)}
 }
 @container(max-width:965px){
   .metrics>span.long{display:none}
@@ -684,7 +710,7 @@ form+details,form+p+details{margin-top:16px}
 
 /* Fit the shoe into the space between the dealer's fan, the rails and the table lettering. */
 .felt button.shoe-stack{
-  width:auto;right:var(--shoe-inset);top:var(--shoe-center);translate:0 -50%;
+  width:auto;right:var(--shoe-inset);top:var(--shoe-center);translate:50% -50%;
   transform:none;filter:drop-shadow(1px 6px 4px #001a12aa)
 }
 .felt button.shoe-stack:active:not(:disabled){transform:scale(.97)}
@@ -698,8 +724,8 @@ form+details,form+p+details{margin-top:16px}
     --dealer-reach:calc(var(--dealer-card) * var(--half-fan));
     --dealer-center:max(43cqw,50cqw - var(--dealer-card)*.42);
     --shoe-space:calc(100cqw - var(--dealer-center) - var(--dealer-reach));
-    --shoe-inset:clamp(max(var(--inset) + 8px,3.7cqw),(var(--shoe-space) - var(--shoe-height))*.36,9cqw);
-    --shoe-width:calc(var(--shoe-space) - var(--shoe-inset) - max(8px,2cqw));
+    --shoe-inset:calc((var(--shoe-space) + var(--inset)) / 2);
+    --shoe-width:calc(var(--shoe-space) - var(--inset) - max(16px,4cqw));
     --shoe-top:max(var(--inset) + 7px,var(--height)*.045);
     --shoe-height:calc(var(--height)*.46 - var(--shoe-top));
     --shoe-center:calc(var(--shoe-top) + var(--shoe-height)*.5)
