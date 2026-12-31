@@ -52,6 +52,10 @@ nav{gap:32px;height:100%}
 .utility{justify-self:end;gap:3px}
 .availability{font-size:13px;letter-spacing:-.01em;color:var(--muted);font-weight:500;height:44px;gap:9px}
 .availability:after{content:"";height:22px;width:1px;background:var(--line);margin:0 9px 0 12px}
+#header:not([data-update-ready]) [data-do=reload],#header[data-update-ready] [data-do=offline]{display:none}
+.availability[data-do=reload]{color:var(--gold);font-weight:700}
+#update-message:empty{display:none}
+#update-message{padding-bottom:12px;color:var(--gold)}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px #7ce3b344}
 main{margin:0 var(--safe-r) 0 var(--safe-l);padding:0 var(--margin) calc(var(--nav) + var(--safe-b))}
 .layout{
@@ -136,6 +140,9 @@ button.deck:active:not(:disabled){transform:rotate(13deg) scale(.97)}
 .hand-label{font-size:clamp(12px,1.28cqw,14px);font-weight:700;text-transform:uppercase;letter-spacing:.16em;display:flex;align-items:center;justify-content:center;gap:12px;color:#f4f5e9;line-height:1;height:26px}
 .hand-label b{background:#03291ed9;color:#fff3cf;border:1px solid #ffe0a455;font-weight:700;font-size:15px;letter-spacing:.01em;text-transform:none;padding:5px 10px;border-radius:9px;min-width:31px;text-align:center}
 .peek{border-radius:8px}
+/* Keep each label anchored. A wide value such as Soft 18 expands to the right. */
+.house .peek,.players:not(.multiple) .peek{width:2.3em;flex:none;justify-content:flex-start}
+.peek>*{flex:none}
 .peek::after{content:"";position:absolute;inset:0;z-index:1}
 .house .peek::after{width:min(100%,calc(var(--w)*3.2));margin:auto}
 .peek:active:not(:disabled){transform:none}
@@ -332,6 +339,18 @@ form+details,form+p+details{margin-top:16px}
   .reference .chart-foot{margin:3px 0}.reference td,.reference th{padding:0}
   .layout.side{gap:22px}
 }
+/* Leave room for the Duo's rounded corners. Use the spare space under
+   the table and the footer padding, keeping both panels at full size. */
+@media (pointer:coarse) and (orientation:landscape) and (min-width:800px) and (max-width:1050px) and (min-height:500px) and (max-height:700px){
+  #header{padding-top:calc(var(--safe-t) + 7px)}
+  .bar{padding-inline:max(var(--margin),20px)}
+  .layout.side .below{height:44px}
+  .layout.side .reference{margin-top:5px}
+  .layout:not(.side){--vh:calc(100dvh - var(--safe-t) - var(--safe-b) - 7px)}
+}
+@media(max-width:350px){
+  .availability[data-do=reload] .icon{display:none}
+}
 @container(max-width:965px){
   .metrics>span.long{display:none}
 }
@@ -426,6 +445,8 @@ form+details,form+p+details{margin-top:16px}
 @media(max-height:499px){
   :root{--header:46px;--margin:12px}
   .brand span,.availability,.nav-button .icon{display:none}
+  .availability[data-do=reload]{display:flex;justify-content:center;width:38px;font-size:16px}
+  .availability[data-do=reload] span,.availability[data-do=reload]:after{display:none}
   .bar{gap:8px}
   .layout{--tools:44px;--buttons:48px;--under:40px;--gap:6px;--spare:1px;--height:max(150px,calc(var(--vh) - var(--header) - var(--tools) - var(--buttons) - var(--under) - var(--gap)))}
   .game .felt{--w:min(13cqw,calc(var(--height)*.43));--inset:6px;--radius:18px}
@@ -523,33 +544,47 @@ form+details,form+p+details{margin-top:16px}
   .game .crowded .player .fan{--w:min(calc(var(--height)*.34),calc(60cqw / var(--columns) / var(--span)))}
 }
 
-/* Keep the shoe beside the dealer, or in the toolbar when the cards need the whole table. */
-.felt button.shoe-stack{right:3.6%;top:6.5%;width:min(28.5cqw,calc(var(--height)*.5));height:34%;transform:none;filter:drop-shadow(1px 6px 4px #001a12aa)}
+/* Fit the shoe into the space between the dealer's fan, the rails and the table lettering. */
+.felt button.shoe-stack{
+  width:auto;right:var(--shoe-inset);top:var(--shoe-center);translate:0 -50%;
+  transform:none;filter:drop-shadow(1px 6px 4px #001a12aa)
+}
 .felt button.shoe-stack:active:not(:disabled){transform:scale(.97)}
-.shoe-stack .shoe-art{height:100%;width:100%}
+.shoe-stack .shoe-art{flex:none;width:min(var(--shoe-width),calc(var(--shoe-height) * var(--shoe-ratio)));height:auto}
 @media(min-height:500px){
-  .felt:has(.shoe-stack) .house{left:-2.5%;--w:min(calc(var(--height)*.211 - 7px),19cqw)}
-  .felt:has(:where(.multiple,.player .slot:nth-child(3))) .house:has(.slot:nth-child(3)){
+  .felt{
+    /* Allow a little extra width for the tilted corners of the outer cards. */
+    --half-fan:calc(var(--dealer-span)*.5 + .07);
+    --dealer-size:min(calc(var(--height)*.211 - 7px),19cqw);
+    --dealer-card:min(var(--dealer-size),24cqw / var(--half-fan));
+    --dealer-reach:calc(var(--dealer-card) * var(--half-fan));
+    --dealer-center:max(43cqw,50cqw - var(--dealer-card)*.42);
+    --shoe-space:calc(100cqw - var(--dealer-center) - var(--dealer-reach));
+    --shoe-inset:clamp(max(var(--inset) + 8px,3.7cqw),(var(--shoe-space) - var(--shoe-height))*.36,9cqw);
+    --shoe-width:calc(var(--shoe-space) - var(--shoe-inset) - max(8px,2cqw));
+    --shoe-top:max(var(--inset) + 7px,var(--height)*.045);
+    --shoe-height:calc(var(--height)*.46 - var(--shoe-top));
+    --shoe-center:calc(var(--shoe-top) + var(--shoe-height)*.5)
+  }
+  .felt:has(:where(.multiple,.player .slot:nth-child(3))){--dealer-center:max(46.5cqw,28cqw + var(--dealer-reach))}
+  .felt:not(:has(.shoe-stack)):has(:where(.multiple,.player .slot:nth-child(3))) .house:has(.slot:nth-child(3)){
     left:23%;width:70%;--w:min(calc(var(--height)*.211 - 7px),18cqw)
   }
-  .felt.crowded .house{--w:min(calc(var(--height)*.17),18cqw)}
+  .felt.crowded{--dealer-size:min(calc(var(--height)*.17),18cqw)}
+  .felt.crowded .house{--w:var(--dealer-size)}
+  .felt:has(.shoe-stack) .house{left:calc(var(--dealer-center) - 50cqw);--w:var(--dealer-card)}
   @container(max-width:735px){
-    .game .crowded:not([data-hands="3"]) .house{--w:min(16cqw,calc(var(--height)*.127))}
+    .game .crowded:not([data-hands="3"]){
+      --dealer-size:min(16cqw,calc(var(--height)*.127));--shoe-height:calc(var(--height)*.32 - var(--shoe-top))
+    }
+    .game .crowded .deck.shoe-stack{display:flex}
   }
-  .felt:has(.house .slot:nth-child(3)) .deck{display:none}
-  .toolbar:has(+ .felt .house .slot:nth-child(3)) .shoe-level .shoe-art{display:block}
-}
-@container(max-width:735px){
-  .game .crowded .deck.shoe-stack{display:flex;height:24%}
-  .game .felt:has(.house .slot:nth-child(3)) .shoe-stack{display:none}
+  .felt:has(.house .slot:nth-child(3)) .deck:not(.shoe-stack){display:none}
 }
 @container(max-width:396px){
   .toolbar:has(.shoe-level){gap:6px}
   .toolbar .shoe-level{gap:3px}
   .toolbar .shoe-level .shoe-art{width:34px}
-}
-@container(max-width:360px){
-  .toolbar:has(+ .felt .house .slot:nth-child(3)) .i-help{display:none}
 }
 @container(max-width:340px){
   .toolbar .shoe-level .i-down{display:none}
@@ -559,6 +594,14 @@ form+details,form+p+details{margin-top:16px}
 @media(max-height:499px){
   .game .felt .deck.shoe-stack{display:none}
   .shoe-level .shoe-art{display:block}
+  /* With two short fans, the gap between them fits a larger shoe than the toolbar. */
+  @container(min-width:480px){
+    .game .felt:not(:has(.multiple,.slot:nth-child(3))) .deck.shoe-stack{
+      display:flex;--shoe-width:17cqw;--shoe-height:calc(var(--height)*.7);--shoe-center:50%;
+      right:49%;translate:50% -50%
+    }
+    .toolbar:not(:has(+ .felt .multiple,+ .felt .slot:nth-child(3))) .shoe-level .shoe-art{display:none}
+  }
 }
 
 [aria-description]{-webkit-touch-callout:none}

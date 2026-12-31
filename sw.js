@@ -1,6 +1,11 @@
 const prefix = '21trainer:' + self.registration.scope + ':'
-const current = prefix + '3100bf6a39c51771'
+const version = 'e519423eab6d9141'
+const current = prefix + version
 const files = ["./app.css","./app.js","./dm-sans.woff2","./felt.png","./font-license.txt","./icon-180.png","./icon-192.png","./icon-512.png","./icon.svg","./index.html","./manifest.webmanifest"]
+
+self.addEventListener('message', event => {
+  if (event.data === '21trainer:version') event.ports[0]?.postMessage(version)
+})
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
