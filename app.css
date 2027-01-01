@@ -821,7 +821,7 @@ form+details,form+p+details{margin-top:16px}
   border:1px solid #ffffff26;background:#03231e50;border-radius:13px;
 }
 .crowded .player.turn{border-color:var(--gold);background:#f9d26d18;box-shadow:0 0 0 1px var(--gold)}
-.crowded .player .fan{--w:min(calc(var(--height)*.158),calc(78cqw / var(--columns) / var(--span)))}
+.crowded .player .fan{--w:calc(min(var(--height)*.158,78cqw / var(--columns) / var(--span)) * min(1,var(--player-scale,1)))}
 .crowded .hand-label{font-size:12px;gap:6px;letter-spacing:.05em;white-space:nowrap}
 .hand-number:before{content:"Hand "}
 .crowded .hand-label b{font-size:13px;padding:3px 6px}
@@ -831,7 +831,8 @@ form+details,form+p+details{margin-top:16px}
 @container(max-width:735px){
   .crowded .player .fan,.crowded .player.turn .hand-label:before{display:none}
   .crowded .players{
-    --columns:3;--mini-height:min(16cqw,calc(var(--height)*.18));
+    --columns:3;--mini-room:min(16cqw,calc(var(--height)*.18));
+    --mini-height:min(var(--mini-room),max(26px,var(--mini-room)*var(--player-scale,1)));
     flex-wrap:wrap;align-content:center;gap:7px;
   }
   .crowded[data-hands="4"] .players{--columns:2}
@@ -842,7 +843,7 @@ form+details,form+p+details{margin-top:16px}
   .crowded:not([data-hands="3"]) :is(.print,.pays,.deck){display:none}
   .crowded:not([data-hands="3"]) .house{top:5.6%;gap:5px}
   .crowded:not([data-hands="3"]) .players{
-    top:35%;bottom:5%;--mini-height:min(15cqw,calc(var(--height)*.278 - 40px));
+    top:35%;bottom:5%;--mini-room:min(15cqw,calc(var(--height)*.278 - 40px));
   }
   .mini-fan{
     display:grid;grid-template-columns:repeat(var(--items),minmax(0,1fr));
@@ -870,17 +871,32 @@ form+details,form+p+details{margin-top:16px}
   .game .crowded .with-chance .bust-chance{font-size:10px}
   .game .crowded .players{
     top:7%;bottom:7%;left:26%;width:70%;
-    --mini-height:min(10cqw,calc(var(--height)*.42 - 38px));
+    --mini-room:min(10cqw,calc(var(--height)*.42 - 38px));
   }
   .game .crowded .player{padding:4px 0;gap:4px}
   .game .crowded .tag{left:4%;top:8%}
   .game .felt.crowded .wager{bottom:7%;top:auto;left:5%;width:18%;flex-direction:row}
   .game .crowded .chip-piles{width:26px}
   .game .crowded .hand-number:before{content:"#"}
-  .game .crowded .player .fan{--w:min(calc(var(--height)*.34),calc(60cqw / var(--columns) / var(--span)))}
+  .game .crowded .player .fan{--w:calc(min(var(--height)*.34,60cqw / var(--columns) / var(--span)) * min(1,var(--player-scale,1)))}
 }
 
-/* The dealer, shoe and deck keep their actual positions during adjustment. */
+/* Leave room for the ranks when two rows share a short table. */
+.game .crowded .players.shallow{--mini-room:calc(var(--height)*.3 - 14px)}
+.game .crowded .shallow .player{flex-direction:row;gap:5px;padding:3px 4px}
+.shallow .mini-fan{min-width:0}
+.shallow .mini-card{font-size:clamp(10px,calc(var(--mini-height)*.39),16px)}
+.shallow .mini-fan.two-rows .mini-card{font-size:10px}
+.shallow .player:has(.mini-card:nth-child(3),.peek b) .hand-number{display:none}
+@media(max-height:499px){
+  .game .crowded .players.shallow{--mini-room:calc(var(--height)*.42 - 12px)}
+}
+@media(min-height:500px){
+  .game .felt:has(.players.shallow) .wager{flex-direction:row;top:18%;left:5%;width:auto}
+  .felt:has(.players.shallow) .chip-piles{width:34px}
+}
+
+/* The hands, shoe and deck keep their actual positions during adjustment. */
 .felt button.shoe-stack{
   transform:none;
   filter:drop-shadow(1px 6px 4px #001a12aa);border-radius:10px
@@ -1022,10 +1038,11 @@ form+details,form+p+details{margin-top:16px}
 .layout-choice button[aria-pressed=true]{background:var(--gold);color:#281f0f}
 #link-card-sizes{min-height:44px;font-size:14px}
 .adjusting .felt [disabled]{cursor:default;pointer-events:none}
-.adjusting .felt [data-pick]{cursor:grab}
+.adjusting .felt [data-pick]{cursor:grab;touch-action:none}
 .adjusting .felt [data-pick]:active{cursor:grabbing}
 /* A dashed selection remains when focus moves to the adjustment controls. */
 .adjusting [data-selected=dealer] .house:not(:has(:focus-visible)) .focus-target::before,
+.adjusting [data-selected=player] .players:not(:has(:focus-visible)) .focus-target::before,
 .adjusting [data-selected=stack] .deck:not(:focus-visible)::before{content:"";outline-style:dashed}
 .layout-tools{display:flex;flex-direction:column;justify-content:space-evenly;height:calc(var(--buttons) + var(--under) + var(--gap) + var(--strip,0px))}
 .layout-range{display:grid;align-items:center;grid-template-columns:126px 1fr 48px;gap:14px}
@@ -1038,10 +1055,14 @@ form+details,form+p+details{margin-top:16px}
 #layout-name{text-align:center}
 @container(max-width:455px){
   .layout-range{grid-template-columns:104px minmax(0,1fr) 43px;gap:9px;font-size:13px}
-  .layout-choice button{padding:0 12px}
+  .layout-choice button{padding:0 clamp(6px,calc(9cqw - 20px),12px)}
   .layout-field select,#link-card-sizes,.layout-choice button{font-size:13px}
   .layout-field select{padding-left:8px}
   .layout-tools .primary{min-width:80px;min-height:40px;font-size:14px}
+}
+@container(max-width:335px){
+  .layout-choice button,#link-card-sizes{font-size:12px}
+  #link-card-sizes{gap:5px}
 }
 @media(max-height:499px){
   .layout-tools .primary,.layout-tools .plain,.layout-choice button{min-height:32px}
