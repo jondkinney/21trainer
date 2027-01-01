@@ -420,10 +420,10 @@ body[data-game=blackjack] #app{order:1}
 .deck{position:absolute;translate:-50% -50%;transform:rotate(var(--deck-angle,13deg));cursor:grab;touch-action:none;filter:drop-shadow(1px 10px 7px #00130dc9)}
 button.deck{z-index:2;border-radius:9%}
 /* Include the exposed edges below the face of the Practice deck. */
-button.deck:not(.shoe-stack){--focus-bounds:0 0 -13px}
+button.deck:not(.shoe-stack){--deck-depth:13px;--focus-bounds:0 0 calc(-1 * var(--deck-depth))}
 button.deck::after{content:"";position:absolute;inset:-6px -6px -14px}
 button.deck:active:not(:disabled){transform:rotate(var(--deck-angle,13deg)) scale(.97)}
-.deck .card{box-shadow:0 1px #d4ccbb,0 2px #9d968c,0 3px #eee9d8,0 4px #b9b2a4,0 6px #edeada,0 7px #a8a395,0 9px #eae6d9,0 10px #ada796,0 12px #e5e1d8,0 13px #b6ac9b}
+.deck .card{box-shadow:0 1px #d4ccbb,0 2px #9d968c,0 3px #eee9d8,0 4px #b9b2a4,0 6px #edeada,0 7px #a8a395,0 9px #eae6d9,0 10px #ada796,0 12px #e5e1d8,0 var(--deck-depth) #b6ac9b}
 .wager{width:min(20cqw,calc(var(--height)*.22));position:absolute;bottom:7%;left:5%;z-index:2;flex-direction:column;gap:4px;color:#ffe2a3;font-size:14px;border-radius:10px}
 .chip-piles{position:relative;width:100%}
 .chips{width:100%;filter:drop-shadow(0 5px 4px #00130daa)}
@@ -1000,6 +1000,7 @@ form+details,form+p+details{margin-top:16px}
   .layout{--tools:46px;--buttons:52px;--gap:7px;--under:44px}
   .game.with-drill .print{display:none}
   .game.with-drill .pays{left:auto;right:8%;transform:none;top:calc(50% - 18px)}
+  .game.with-drill .tall-shoe:not(.chips-right) .pays{left:8%;right:auto}
 }
 @media(max-height:350px){
   .layout{--tools:40px;--buttons:40px;--gap:4px;--under:36px}
