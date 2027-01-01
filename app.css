@@ -1286,6 +1286,8 @@ form+details,form+p+details{margin-top:16px}
 .dice-result small{line-height:1.2}
 .dice-result:not(:has(em)) small{color:var(--gold)}
 .craps-controls{height:var(--tray);justify-content:space-between;gap:14px}
+.craps-controls [data-do=roll]{touch-action:none;cursor:grab}
+.craps-controls [data-do=roll]:active{cursor:grabbing}
 .craps-controls>.primary{width:38%;height:64%;font-size:clamp(16px,2.7cqw,22px);gap:10px;box-shadow:inset 0 2px #ffffff3d,inset 0 -4px #0002}
 .chip-tray{gap:clamp(7px,2cqw,25px)}
 .chip-tray button{width:min(12.8cqw,calc(var(--tray)*.79));aspect-ratio:1;border-radius:50%;border:2px solid transparent;position:relative}
@@ -1457,13 +1459,17 @@ form+details,form+p+details{margin-top:16px}
 .moving-puck .puck:last-child{transform:rotateY(180deg)}
 .moving-chip .casino-chip{--diameter:var(--slide-size)}
 
+/* A chip rests over the cloth. Keep the print fixed even while peeking. */
+.hardways .casino-chip{
+  position:absolute;left:3%;top:calc(33% - var(--diameter)/2);
+  --diameter:min(46cqh,clamp(24px,24cqw,39px))
+}
+/* Dim an off bet without letting the pips show through its value. */
+.hardways .resting:not([data-peeking]) .casino-chip{opacity:1;filter:brightness(.76) saturate(.75)}
 @container bet (max-height:47px){
   .hardways .printed-pair{display:none}
+  .hardways .casino-chip{top:calc(50% - var(--diameter)/2);--diameter:min(38cqw,70cqh,28px)}
 }
-.hardways .bet-area:has(.casino-chip):not([data-peeking]) .printed-pair{display:none}
-.hardways [data-peeking] .casino-chip{position:absolute}
-.hardways .casino-chip{order:-1;--diameter:min(51cqw,41cqh,39px)}
-.hardways .bet-area:has(.casino-chip) .hard-label{font-size:min(17cqw,26cqh,15px)}
 @container bet (max-width:108px){
   .behind span{font-size:11px}
 }
@@ -1473,9 +1479,6 @@ form+details,form+p+details{margin-top:16px}
 }
 @container board (max-height:275px){
   .craps-board .number-box{gap:1px}
-  .craps-board .hardways .bet-area{flex-direction:row;gap:3px;justify-content:center}
-  .hardways .bet-area .printed-pair{display:none}
-  .hardways .casino-chip{--diameter:min(30cqw,70cqh,28px)}
   .craps-board .hard-mode{font-size:10px;gap:2px;flex-direction:row}
   .hard-mode span{font-size:9px}
   .hard-mode b{padding:1px 4px}
@@ -1483,7 +1486,6 @@ form+details,form+p+details{margin-top:16px}
   .number-mode .icon{display:none}
   .craps-board [data-spot=dontCome]{font-size:9px;line-height:1}
   .behind{font-size:12px}
-  .hardways .bet-area:has(.casino-chip) .hard-label{font-size:min(14cqw,38cqh,13px)}
 }
 @container board (max-height:275px) and (max-width:355px){
   .craps-board .hard-mode{flex-direction:column;gap:1px}
@@ -1492,10 +1494,6 @@ form+details,form+p+details{margin-top:16px}
   .craps-board .hard-mode{flex-direction:row}
   .hard-mode span{font-size:0}
   .hard-mode span:before{content:'CO';font-size:10px}
-}
-@container board (max-height:275px) and (max-width:350px){
-  .hardways .bet-area:has(.casino-chip) .hard-label{font-size:0;gap:0}
-  .hardways .bet-area:has(.casino-chip) .hard-label b{font-size:12px}
 }
 @container board (min-width:580px) or ((min-width:448px) and (max-height:208px)){
   .craps-board{grid-template-columns:69% 31%;grid-template-rows:1.35fr 1fr 1.14fr .8fr 1fr}
@@ -1718,11 +1716,11 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
 }
 .print-spot .casino-chip b{color:var(--color)}
 /* Keep the bet and its number together, even with a chip in every box. */
-.printed-hard button:has(.casino-chip),.printed-combos button:has(.casino-chip){
+.printed-combos button:has(.casino-chip){
   display:grid;grid-template-columns:auto auto;place-items:center;align-content:center;
   gap:3px;--pips:clamp(13px,4.75cqw,24px)
 }
-.printed-hard .casino-chip,.printed-combos .casino-chip{grid-area:1/2/3/3}
+.printed-combos .casino-chip{grid-area:1/2/3/3}
 .center-print .printed-band:has(.casino-chip){gap:3%;letter-spacing:.055em}
 .center-print :is(.side-wager,.fire-spot) .casino-chip{position:absolute;right:3%;top:3%}
 .center-print .fire-spot .casino-chip{--diameter:clamp(22px,5cqw,28px);top:5%;right:5%}
@@ -1740,7 +1738,8 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
 .printed-pair.amber .printed-die{background:#ffd772;color:#094331;box-shadow:0 0 0 1px #ffe6a6,inset 0 0 0 1px #99631f66}
 .printed-die i{background:currentColor;border-radius:50%}
 .printed-hard{display:grid;grid-template-columns:repeat(4,1fr);height:calc(1.27 * var(--block));background:#07352933}
-.printed-hard button:not(:has(.casino-chip)){justify-content:space-evenly;gap:0}
+.printed-hard button{position:relative;justify-content:space-evenly;gap:0}
+.printed-hard .casino-chip{position:absolute;left:3%;top:9%;--diameter:clamp(20px,5cqw,30px)}
 .printed-band{
   display:flex;width:100%;flex-direction:row;gap:6%;min-height:var(--block);background:#071d1cba;
   font:bold 1.35em Georgia,serif;letter-spacing:.105em
