@@ -1049,10 +1049,19 @@ form+details,form+p+details{margin-top:16px}
 .layout-field{position:relative}
 .layout-field select{appearance:none;width:100%;height:42px;border:1px solid var(--line);border-radius:10px;background:#1e2927;color:var(--ink);font:600 14px DM,sans-serif;cursor:pointer;padding:0 10px}
 .layout-field .icon{position:absolute;right:9px;top:50%;translate:0 -50%;width:16px;pointer-events:none}
-.layout-range input{width:100%;min-width:0;height:44px;margin:0;cursor:pointer;accent-color:var(--gold)}
+.layout-track{position:relative;min-width:0}
+.layout-range input{display:block;width:100%;min-width:0;height:44px;margin:0;cursor:pointer;accent-color:var(--gold)}
+/* The thumb travels between its two end radii. Mark the open space's midpoint. */
+.layout-track.horizontal::before{
+  content:"";position:absolute;pointer-events:none;bottom:calc(50% + 11px);
+  left:calc(9px + (100% - 18px)*var(--midpoint));translate:-50% 0;rotate:45deg;
+  width:7px;height:7px;border:1px solid var(--gold)
+}
+.layout-track.centered::before{background:var(--gold)}
 .layout-range output{font-weight:700;text-align:right;color:var(--gold)}
 .layout-tools .primary{min-width:104px}
-#layout-name{text-align:center}
+#layout-defaults{flex-direction:column;gap:1px;color:var(--gold);font-weight:650}
+#layout-name{font-size:11px;text-align:center}
 @container(max-width:455px){
   .layout-range{grid-template-columns:104px minmax(0,1fr) 43px;gap:9px;font-size:13px}
   .layout-choice button{padding:0 clamp(6px,calc(9cqw - 20px),12px)}
@@ -1065,6 +1074,7 @@ form+details,form+p+details{margin-top:16px}
   #link-card-sizes{gap:5px}
 }
 @media(max-height:499px){
+  #layout-defaults{flex-direction:row;gap:8px}
   .layout-tools .primary,.layout-tools .plain,.layout-choice button{min-height:32px}
   .layout-field select{height:35px}
   .layout-range input{height:36px}
