@@ -1403,22 +1403,26 @@ form+details,form+p+details{margin-top:16px}
   width:min(108cqh,18cqw,86px);fill:currentColor;text-anchor:middle;
   text-transform:none;letter-spacing:0;word-spacing:0
 }
-.field-end i{display:none;place-items:center;border:1.5px solid;border-radius:50%;width:1.48em;aspect-ratio:1;font-style:normal}
+.field-end i{place-items:center;border:1.5px solid;border-radius:50%;width:1.48em;aspect-ratio:1;font-style:normal}
+.field-end i,.field-end b{display:none}
 .field-end b{color:#ffe7ae;font:800 max(10px,.6em)/1 DM,sans-serif;letter-spacing:0}
 .field-numbers strong{font-size:.74em;letter-spacing:.16em;color:#ffe7ae}
 .craps-board [data-spot=field] .casino-chip{--diameter:min(11.5cqw,75cqh,47px)}
 .field-numbers:has(+.casino-chip){font-size:min(4.5cqw,43cqh,31px);column-gap:.25em}
 .field-numbers:has(+.casino-chip) .field-end{gap:0}
-@container bet (max-height:45px) or (max-width:277px){
-  .field-numbers,.field-numbers:has(+.casino-chip){display:flex;gap:.4em;font-size:min(4.38cqw,51cqh,18px)}
+/* Below 59px of SVG width, the curved 24/140 lettering falls below 10px. */
+@container bet (max-height:54px) or (max-width:325px){
   .field-end svg{display:none}
   .field-end i{display:grid}
+  .field-end b{display:block}
+}
+@container bet (max-height:45px) or (max-width:277px){
+  .field-numbers,.field-numbers:has(+.casino-chip){display:flex;gap:.4em;font-size:min(4.38cqw,51cqh,18px)}
   .field-numbers strong{margin-left:.5em;font-size:.85em}
 }
 [data-spot=pass]{letter-spacing:.2em;color:#ffdd8e}
 .hardways{grid-template-columns:1.2fr repeat(4,1fr);grid-template-rows:1fr}
-.hardways .bet-area{flex-direction:column;gap:2px}
-.hardways .bet-area:not(:has(.casino-chip)){justify-content:space-evenly;gap:0}
+.hardways .bet-area{flex-direction:column;justify-content:space-evenly;gap:0}
 .hardways .printed-pair{--pips:min(29cqw,35cqh,26px)}
 .hard-label{background:none;display:flex;align-items:center;gap:.25em;color:#ffe49d;font-size:clamp(9px,min(16cqw,30cqh),16px)}
 .hard-label b{font-size:1.32em;line-height:1;color:inherit;letter-spacing:0}
@@ -1436,6 +1440,9 @@ form+details,form+p+details{margin-top:16px}
 .hard-mode b{border-radius:30px;padding:2px 7px;font-size:.82em;background:#0a2723;color:#eadfc3;text-transform:uppercase}
 .hard-mode[aria-checked=true] b{color:#123831;background:var(--mint)}
 .resting .casino-chip{opacity:.66}
+/* A peek is purely visual. Leave the wager, button and point puck in place. */
+[data-peek] :is(.casino-chip,em){transition:translate .18s ease-out,opacity .14s;pointer-events:none}
+[data-peeking] :is(.casino-chip,em){translate:90% -15%;opacity:0}
 .center-bets{grid-template-columns:.95fr 1.15fr 1.9fr .8fr;background:linear-gradient(#17362d88,#051b18a8)}
 .center-bets button{container:panel / size}
 .center-bets em{font:750 min(16cqw,13px) DM,sans-serif;color:#162828;background:var(--gold);padding:1px 4px;border-radius:12px}
@@ -1453,8 +1460,9 @@ form+details,form+p+details{margin-top:16px}
 @container bet (max-height:47px){
   .hardways .printed-pair{display:none}
 }
-.hardways .bet-area:has(.casino-chip) .printed-pair{display:none}
-.hardways .casino-chip{--diameter:min(51cqw,41cqh,39px)}
+.hardways .bet-area:has(.casino-chip):not([data-peeking]) .printed-pair{display:none}
+.hardways [data-peeking] .casino-chip{position:absolute}
+.hardways .casino-chip{order:-1;--diameter:min(51cqw,41cqh,39px)}
 .hardways .bet-area:has(.casino-chip) .hard-label{font-size:min(17cqw,26cqh,15px)}
 @container bet (max-width:108px){
   .behind span{font-size:11px}
@@ -1465,7 +1473,7 @@ form+details,form+p+details{margin-top:16px}
 }
 @container board (max-height:275px){
   .craps-board .number-box{gap:1px}
-  .craps-board .hardways .bet-area{flex-direction:row;gap:3px}
+  .craps-board .hardways .bet-area{flex-direction:row;gap:3px;justify-content:center}
   .hardways .bet-area .printed-pair{display:none}
   .hardways .casino-chip{--diameter:min(30cqw,70cqh,28px)}
   .craps-board .hard-mode{font-size:10px;gap:2px;flex-direction:row}
@@ -1916,6 +1924,8 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
 
 /* Carry the same marks onto the main layout wherever the row has room. */
 .bet-print{display:flex;align-items:center;font-size:11px;--pips:16px}
+.center-bets [data-peek]:not([data-peeking]) .bet-print{display:none}
+.center-bets [data-peeking] em{position:absolute}
 .bet-print .printed-flame{width:23px;height:24px;margin:0}
 [data-center=props] .bet-print i{width:17px;font-size:12px}
 [data-center=bonus] .bet-print i{
@@ -1927,6 +1937,23 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
 .center-title{font-size:clamp(10px,18cqw,15px)}
 [data-center=bonus] .center-title{font-size:min(11cqw,15px)}
 .center-face{display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center}
+.bonus-stakes{display:none;pointer-events:none}
+@container panel ((min-width:90px) and (min-height:36px)) or ((min-width:170px) and (min-height:26px)){
+  :not([data-peeking])>.center-face:has(+.bonus-stakes){display:none}
+  .bonus-stakes{
+    --stake-size:min(26cqw,55cqh,34px);
+    position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;
+    font:700 min(10cqw,25cqh,15px)/1.1 DM,sans-serif;letter-spacing:0;text-transform:capitalize
+  }
+  [data-bonus]{position:relative;display:grid;grid-template-rows:auto var(--stake-size);justify-items:center;gap:min(5cqh,4px)}
+  [data-bonus]+[data-bonus]::before{content:'·';position:absolute;left:0;translate:-50% 0}
+  .bonus-stakes .casino-chip{--diameter:var(--stake-size);font-size:calc(var(--diameter)*.9 / var(--digits))}
+  [data-peeking] [data-bonus]>span:first-child,[data-peeking] [data-bonus]::before{visibility:hidden}
+}
+@container panel (min-width:170px) and (max-height:35px){
+  .bonus-stakes{--stake-size:min(13cqw,77cqh);font-size:min(5.8cqw,12px)}
+  [data-bonus]{grid-template:var(--stake-size) / auto var(--stake-size);align-items:center;justify-content:center;gap:3px}
+}
 @container panel (max-height:46px){
   .bet-print{display:none}
   .center-title{font-size:min(18cqw,12px)}
@@ -1934,8 +1961,8 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
 }
 @container panel (max-height:36px){
   .center-face{flex-direction:row;gap:3px}
-  .center-bets .center-title:has(+em){font-size:0}
-  .center-title:has(+em):before{content:attr(data-short);font-size:min(16cqw,10px)}
+  .center-bets :not([data-peeking])>.center-face .center-title:has(+em){font-size:0}
+  :not([data-peeking])>.center-face .center-title:has(+em):before{content:attr(data-short);font-size:min(16cqw,10px)}
   .center-bets em{font-size:10px;padding:1px 2px}
 }
 @container panel (max-width:129px){
