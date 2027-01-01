@@ -17,6 +17,7 @@
 }
 *{box-sizing:border-box}
 :root[data-no-keyboard] :is(.keyboard-hint,.game kbd,.setting kbd){display:none}
+:root:not([data-no-keyboard]) .setting .i-keyboard{display:none}
 body,h1,h2,h3,p{margin:0}
 body{min-height:100dvh;overscroll-behavior:none}
 button,input{font:inherit;color:inherit;touch-action:manipulation}
@@ -2061,36 +2062,36 @@ dialog[data-kind=throw] .dialog-panel{
 @media (min-height:441px){
   [data-game=craps] dialog[data-kind=settings] .dialog-panel{height:min(574px,100% - 20px)}
 }
-.settings-page:has(.throw-range){justify-content:flex-start;overflow-y:auto}
-.settings-page:has(.throw-range) .setting{flex-shrink:0}
+.settings-page:has(.throw-range,#table-minimum){justify-content:flex-start;overflow-y:auto}
+.settings-page:has(.throw-range,#table-minimum) .setting{flex-shrink:0;padding-block:3px}
 .throw-range.setting{display:grid;grid-template-columns:1fr auto;row-gap:0;align-content:center}
 .throw-range output{color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .throw-range small,.throw-range input{grid-column:1/-1}
 .throw-range input{width:100%;min-width:0;height:32px;cursor:pointer;accent-color:var(--gold);margin:0}
-@container settings (max-height:530px) or (max-width:360px){
-  .settings-page:has(.throw-range) .setting{padding-block:3px}
-  .settings-page:has(.throw-range) small{font-size:12px}
+@container settings (max-height:535px) or (max-width:395px){
+  .settings-page:has(.throw-range,#table-minimum) small{font-size:12px}
+  .throw-range input{height:26px}
 }
-@container settings (max-height:510px) or (max-width:305px){
-  .throw-range small{display:none}
-}
-@container settings (max-height:466px){
-  .settings-page:has(.throw-range) small{display:none}
-  .settings-page:has(.throw-range) .setting{padding-block:0;min-height:38px}
+@container settings (max-height:496px) or (max-width:315px){
+  .settings-page:has(.throw-range,#table-minimum) small{display:none}
+  .settings-page:has(.throw-range,#table-minimum) .setting{padding-block:0;min-height:38px}
 }
 @container settings (max-height:415px){
-  .settings-page:has(.throw-range) .setting{min-height:34px}
+  .settings-page:has(.throw-range,#table-minimum) .setting{min-height:32px}
+  #table-minimum,#dice-count{height:30px}
   .throw-range.setting{grid-template-columns:8.2em minmax(0,1fr) 4em;font-size:14px;column-gap:6px}
   .throw-range input{grid-area:1/2}
   .throw-range output{align-self:center}
 }
-@container settings (max-height:246px) and (min-width:515px){
-  .settings-page:not([hidden]):has(.throw-range){
+@container settings (max-height:246px) and (min-width:430px){
+  .settings-page:not([hidden]):has(.throw-range,#table-minimum){
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(3,1fr);column-gap:16px
   }
   .throw-range.setting{grid-template-columns:1fr auto}
   .throw-range input{grid-area:2/1/auto/-1;height:24px}
-  .settings-page:has(.throw-range) .setting:nth-child(4){border-top:0}
+  .settings-page:has(.throw-range) .setting:last-child{grid-area:3/1/4/-1}
+  .settings-page:has(.throw-range) .setting:nth-child(3),
+  .settings-page:has(#table-minimum) .setting:nth-child(4){border-top:0}
 }
 #cancel-throw{
   position:absolute;left:50%;translate:-50% -50%;width:46px;height:46px;border-radius:50%;background:#301b19f7;
