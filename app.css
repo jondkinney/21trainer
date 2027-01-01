@@ -16,6 +16,7 @@
   font-variant-numeric:tabular-nums;
 }
 *{box-sizing:border-box}
+:root[data-no-keyboard] :is(.keyboard-hint,.game kbd,.setting kbd){display:none}
 body,h1,h2,h3,p{margin:0}
 body{min-height:100dvh;overscroll-behavior:none}
 button,input{font:inherit;color:inherit;touch-action:manipulation}
