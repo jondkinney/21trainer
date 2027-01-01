@@ -524,14 +524,16 @@ button.deck:active:not(:disabled){transform:rotate(var(--deck-angle,5deg)) scale
 .legend,.chart{--label-width:var(--he-chart-column)}
 .legend{display:flex;justify-content:space-between;padding:9px 2px 9px calc(var(--label-width) + 4px);font-size:13px;gap:5px;white-space:nowrap}
 .legend b{background:var(--tone);color:#15221e;border-radius:5px;display:inline-block;width:21px;text-align:center;margin-right:2px}
-.chart{display:flex;flex-direction:column;min-height:min-content;border-spacing:2px;text-align:center;font-size:13px;line-height:1.05;width:100%;height:min(64dvh,712px)}
+/* Let the rows set the natural height. A fixed height can place the rules
+   over the last pairs in iOS WebKit when the chart needs to scroll. */
+.chart{display:flex;flex-direction:column;border-spacing:2px;text-align:center;font-size:13px;line-height:1.05;width:100%}
 /* Each group bounds its own sticky row. Share any extra space by row count
    so the next heading pushes the previous one out without covering it. */
 .chart tbody{display:table;table-layout:fixed;width:100%;flex:9 0 auto}
 .chart tbody:last-child{flex-grow:11}
 .chart tr:first-child{position:sticky;top:calc(0px - var(--chart-top));z-index:1;background:var(--panel)}
 .chart tr:first-child th:first-child{color:var(--gold);box-shadow:-2px 0 var(--panel);border-radius:0}
-.reference .chart{height:calc(100% - 117px)}
+.reference .chart{min-height:calc(100% - 117px)}
 .chart th,.chart td{padding:1px 0;border-radius:3px;font-weight:650}
 .chart th{color:#bac7c3}
 .chart th:first-child{width:var(--label-width);text-align:left;text-indent:-2px}
@@ -564,7 +566,7 @@ button.deck:active:not(:disabled){transform:rotate(var(--deck-angle,5deg)) scale
 .values span{background:#ffffff0c;padding:6px 9px;border-radius:7px;font-size:14px}
 dialog[data-kind=chart] .dialog-panel{user-select:none;-webkit-user-select:none;cursor:grab;width:min(560px,100% - 20px);padding:var(--chart-top) 15px 14px}
 dialog:is([data-kind=chart],[data-kind=shoe]) h2[tabindex="-1"]:focus{outline:none}
-dialog[data-kind=chart] .chart{height:min(702px,calc(var(--vh) - 170px))}
+dialog[data-kind=chart] .chart{min-height:min(702px,calc(var(--vh) - 170px))}
 dialog .tiles b{font-size:22px}
 dialog .tiles>div{background:#ffffff06}
 .explanation{font-size:17px;color:var(--ink)}
@@ -728,7 +730,7 @@ form+details,form+p+details{margin-top:16px}
   .layout{--tools:50px;--buttons:58px;--gap:9px;--spare:1px;--under:46px}
   .chart{border-spacing:2px 1px;font-size:11.5px}
   dialog[data-kind=chart] .dialog-panel{--chart-top:3px;padding:var(--chart-top) 12px 8px}
-  dialog[data-kind=chart] .chart{height:calc(var(--vh) - 148px)}
+  dialog[data-kind=chart] .chart{min-height:calc(var(--vh) - 148px)}
   .legend{padding-block:3px 6px}
 }
 @media(min-width:800px){
@@ -736,7 +738,7 @@ form+details,form+p+details{margin-top:16px}
 }
 @media(max-height:700px) and (min-width:800px){
   .reference{--chart-top:2px;margin-top:7px;padding:var(--chart-top) 12px 6px;height:calc(var(--vh) - var(--header) - 14px)}
-  .reference .chart{height:calc(100% - 98px);font-size:11px;line-height:1}
+  .reference .chart{min-height:calc(100% - 98px);font-size:11px;line-height:1}
   .reference .chart-foot{margin:3px 0}.reference td,.reference th{padding:0}
   .layout.side{gap:var(--he-chart-panel-gap-short)}
 }
@@ -853,7 +855,7 @@ form+details,form+p+details{margin-top:16px}
   .game .below button{min-height:38px}
   .game .hand-label{font-size:10px;height:21px}
   .game .hand-label b{font-size:12px;padding:3px 6px}
-  dialog[data-kind=chart] .chart{height:500px;border-spacing:2px 3px}
+  .chart{border-spacing:2px 3px}
   .chart tr:first-child th{padding-block:3px}
 }
 
