@@ -187,7 +187,8 @@ dialog h2{font-size:22px}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
-[aria-description]{-webkit-touch-callout:none}
+/* A long press belongs to the tooltip, including on read-only numbers. */
+[aria-description]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .tooltip{
   position:fixed;z-index:8;pointer-events:none;
   width:max-content;max-width:min(260px,100vw - var(--safe-l) - var(--safe-r) - 20px);
