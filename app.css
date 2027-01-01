@@ -294,11 +294,12 @@ body[data-game=blackjack] dialog[data-kind=shortcuts] .dialog-panel{width:min(68
 .brand small{font-size:10px;display:flex;align-items:center;gap:4px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-top:3px;font-weight:700}
 .brand small .icon{width:13px;height:13px;stroke-width:2.5}
 body[data-game=lobby]{
+  --picker-edge:max(var(--safe-l),var(--safe-r));
   --nav:0px;min-height:100dvh;position:relative;display:flex;justify-content:center;align-items:center;
   flex-direction:column;padding:calc(20px + var(--safe-t)) 0 calc(64px + var(--safe-b));
   background:radial-gradient(ellipse at 50% 50%,#142b24 0,transparent 73%)
 }
-[data-game=lobby] #header{border:0;padding:0 var(--safe-r) 0 var(--safe-l)}
+[data-game=lobby] #header{border:0;padding:0}
 .lobby-brand{display:flex;align-items:center;gap:12px;justify-content:center}
 .lobby-brand .mark{width:clamp(46px,8dvh,76px);height:auto}
 .lobby-brand h1{font-size:clamp(36px,5.6dvh,58px);letter-spacing:-.065em}
@@ -309,9 +310,9 @@ body[data-game=lobby]{
 [data-game=lobby] .availability:after{display:none}
 [data-game=lobby] .availability span{display:block}
 [data-game=lobby] [data-do=reload]{width:auto}
-[data-game=lobby] #app{width:min(calc(100% - var(--safe-l) - var(--safe-r)),940px);padding-bottom:0}
+[data-game=lobby] #app{width:min(calc(100% - 2 * var(--picker-edge)),940px);margin-inline:auto;padding-bottom:0}
 .lobby h2{
-  display:flex;align-items:center;gap:15px;justify-content:center;font-size:13px;letter-spacing:.18em;text-transform:uppercase;
+  display:flex;align-items:center;gap:15px;justify-content:center;white-space:nowrap;font-size:13px;letter-spacing:.18em;text-transform:uppercase;
   color:var(--gold);font-weight:700;margin:clamp(24px,5dvh,54px) 0 clamp(18px,3.5dvh,36px)
 }
 .lobby h2:before,.lobby h2:after{content:"";height:1px;width:54px;background:linear-gradient(90deg,transparent,#f4cf8b99)}
@@ -325,10 +326,10 @@ body[data-game=lobby]{
   --height:clamp(150px,33dvh,272px);--radius:20px;--inset:9px;
   display:flex;align-items:center;justify-content:center
 }
-.choice-art{height:100%;width:100%;display:flex;align-items:center;justify-content:center;position:relative}
+.choice-art{height:100%;width:100%;container-type:size;display:flex;align-items:center;justify-content:center;position:relative}
 .choice-art .card{position:relative;height:min(69%,45cqw);width:auto;aspect-ratio:5/7;transform:translateX(17%) rotate(-12deg)}
 .choice-art .card+.card{transform:translateX(-13%) rotate(10deg)}
-.choice-art .dice{--size:min(23cqw,calc(var(--height)*.38));gap:calc(var(--size)*.54)}
+.choice-art .dice{--size:min(23cqw,38cqh);gap:calc(var(--size)*.54)}
 .choice-art .die:nth-child(2){translate:0 8%;rotate:-9deg}
 .choice-art .die:last-child{translate:0 -8%;rotate:8deg}
 .choice-label{display:flex;align-items:center;gap:9px;padding:20px 17px 16px}
@@ -337,6 +338,10 @@ body[data-game=lobby]{
 .choice-label>span:first-child{margin-right:auto}
 .choice-label .icon{width:27px;height:27px;color:var(--gold)}
 .resume{color:var(--mint);font-size:13px}
+@container(max-width:250px){
+  .choice-label{padding-inline:7px;gap:5px}
+  .choice-label:has(.resume) .icon{display:none}
+}
 @media(hover:hover){
   .table-choice:hover{border-color:#f4cf8b99;transform:translateY(-3px)}
 }
@@ -546,6 +551,7 @@ button.deck:active:not(:disabled){transform:rotate(var(--deck-angle,5deg)) scale
 .chart-note{color:var(--gold)}
 /* Allow the platform's vertical edge bounce without pulling to refresh. */
 :is(:root,body):has(#app > .stats):not(:has(dialog[open])){overscroll-behavior:none contain}
+body[data-game=blackjack] #app:has(>.stats){padding-inline:calc(max(var(--safe-l),var(--safe-r)) + var(--margin))}
 .stats{max-width:830px;margin:auto;padding:30px 0 50px}
 .stats h2{font-size:20px;margin:24px 0 10px}
 .stats .accent{margin-top:12px}
@@ -1241,6 +1247,9 @@ form+details,form+p+details{margin-top:16px}
 .die{width:var(--size);height:var(--size);overflow:visible;filter:drop-shadow(0 5px 4px #00180ebb)}
 
 [data-game=craps]{--nav:0px}
+@media (orientation:landscape) and (min-width:650px){
+  body[data-game=craps] #app{padding-inline:calc(max(var(--safe-l),var(--safe-r)) + var(--margin))}
+}
 .craps-table{
   max-width:990px;margin:auto;container-type:inline-size;
   --rack:clamp(46px,8.2dvh,78px);--tray:clamp(68px,11dvh,106px);--history:clamp(34px,5.5dvh,60px);
@@ -1370,7 +1379,7 @@ form+details,form+p+details{margin-top:16px}
 @media(max-height:700px) and (min-width:800px){
   .craps-board{font-size:clamp(17px,3.3dvh,22px)}
 }
-@media(max-width:460px){
+@media(max-width:480px){
   .table-guide{font-size:13px}
   .table-guide .icon{display:none}
 }
