@@ -461,7 +461,6 @@ button.deck:active:not(:disabled){transform:rotate(var(--deck-angle,5deg)) scale
 .house .hand-control{width:min(100%,max(100px,var(--w)*3.2));margin:auto}
 .hand-control:focus-visible::before{content:none}
 :is(.house,.player):has(.hand-control:focus-visible) .focus-target::before{content:""}
-.multiple:has(.turn) .player:has(.hand-control:focus-visible){opacity:1}
 /* During the dealer turn the cards advance play. The label still checks the total. */
 .dealer-turn{cursor:pointer;touch-action:manipulation}
 .dealer-turn .house .hand-label{position:relative}
@@ -470,6 +469,8 @@ button.deck:active:not(:disabled){transform:rotate(var(--deck-angle,5deg)) scale
 .peek-icon{display:grid;place-items:center;background:#03291ed9;border:1px solid #ffe0a455;color:#ffe19f;border-radius:8px;width:2.3em;height:1.75em;font-size:inherit}
 .peek-icon .icon{width:1.45em;height:1.45em}
 .multiple{--w:min(calc(var(--height) * .188), 13.5cqw)}
+/* Focus and the Hi-Lo marker can stay on a previous hand. Only the
+   current decision determines which hand is bright. */
 .multiple:has(.turn) .player:not(.turn){opacity:.64}
 .multiple .turn .hand-label{color:#ffe19f}
 .multiple .turn .hand-label:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
@@ -541,6 +542,8 @@ button.deck:active:not(:disabled){transform:rotate(var(--deck-angle,5deg)) scale
 .chart .cell{background:var(--tone);color:#111;outline:1.5px solid #fff;outline-offset:0}
 .chart-foot,.chart-note{font-size:12px;margin:6px 0 0;text-align:center}
 .chart-note{color:var(--gold)}
+/* Allow the platform's vertical edge bounce without pulling to refresh. */
+:is(:root,body):has(#app > .stats):not(:has(dialog[open])){overscroll-behavior:none contain}
 .stats{max-width:830px;margin:auto;padding:30px 0 50px}
 .stats h2{font-size:20px;margin:24px 0 10px}
 .stats .accent{margin-top:12px}
@@ -1058,7 +1061,6 @@ form+details,form+p+details{margin-top:16px}
 .mini-card.count-target{position:relative;--ring:1.5px;--caret:4px;outline-offset:0}
 .mini-card.count-target:before{left:50%;bottom:calc(100% + 4px)}
 .mini-fan:has(.count-target)::before{margin:-7px -1px -1px}
-.multiple:has(.turn) .player:not(.turn):has(.count-target){opacity:1}
 @container(max-width:550px){
   .card-drill{gap:7px;grid-template-columns:minmax(112px,1.52fr) repeat(3,1fr)}
   .card-drill [data-delta]{font-size:19px;border-radius:10px}
