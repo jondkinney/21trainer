@@ -381,6 +381,9 @@ body[data-game=blackjack] #app{order:1}
 .layout.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;max-width:1340px}
 /* The table comes first in Tab order, below the toolbar on screen. */
 .layout.side .reference{grid-area:1 / 1}
+.reference{cursor:grab;user-select:none;-webkit-user-select:none;overscroll-behavior:contain}
+.reference[data-motion]{z-index:2;cursor:grabbing;will-change:transform}
+#app:has(.reference[data-motion]){overflow:clip}
 .game{min-width:0;container-type:inline-size;display:flex;flex-direction:column}
 .game>.toolbar{order:-3}
 .game>.felt{order:-2}
