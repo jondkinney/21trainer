@@ -1250,15 +1250,22 @@ form+details,form+p+details{margin-top:16px}
 .dice{display:flex;align-items:center;justify-content:center;gap:calc(var(--size)*.52);pointer-events:none}
 .die{width:var(--size);height:var(--size);overflow:visible;filter:drop-shadow(0 5px 4px #00180ebb)}
 
-[data-game=craps]{--nav:0px}
-@media (orientation:landscape) and (min-width:650px){
-  body[data-game=craps] #app{padding-inline:calc(max(var(--safe-l),var(--safe-r)) + var(--margin))}
+[data-game=craps]{
+  --nav:0px;--tray:clamp(68px,11dvh,106px);--table-width:calc(990px + var(--tray));
+  /* Georgia uses descending figures on iOS. Use lining figures everywhere
+     the felt prints a number, including the separate center-bet sheets. */
+  --figures:'Times New Roman',Times,serif
 }
 .craps-table{
-  min-width:276px;max-width:990px;margin:auto;container-type:inline-size;
-  --rack:clamp(46px,8.2dvh,78px);--tray:clamp(68px,11dvh,106px);--history:clamp(34px,5.5dvh,60px);
-  --height:clamp(320px,calc(var(--vh) - var(--header) - var(--rack) - var(--tray) - var(--history) - 10px),740px)
+  min-width:276px;max-width:var(--table-width);margin:auto;container-type:inline-size;
+  --rack:clamp(46px,8.2dvh,78px);--history:clamp(34px,5.5dvh,60px);
+  --gutter:10px
 }
+.craps-play{
+  position:relative;container:play / size;
+  height:clamp(148px,calc(var(--vh) - var(--header) - var(--rack) - var(--history) - var(--gutter)),840px)
+}
+.craps-felt{--height:calc(100% - var(--tray))}
 .rack-line,.craps-controls,.chip-tray,.roll-history,.rack-line>span,.point-label{display:flex;align-items:center}
 .rack-line{height:var(--rack);gap:24px}
 .rack-line>span{gap:8px;color:var(--muted);font-size:15px}
@@ -1293,7 +1300,7 @@ form+details,form+p+details{margin-top:16px}
 .casino-chip.c25{--color:#098059}
 .casino-chip.c100{--color:#232b38;font-size:calc(var(--diameter)*.268)}
 .casino-chip b{display:grid;place-items:center;color:var(--color);width:69%;height:69%;border-radius:50%;background:var(--porcelain);border:calc(var(--diameter)*.05) solid var(--color);box-shadow:0 0 0 1px #fff5d4}
-.roll-history{height:var(--history);align-items:flex-start;justify-content:center;gap:10px;color:var(--muted);font-size:14px;line-height:1.9}
+.roll-history{height:var(--history);justify-content:center;gap:10px;color:var(--muted);font-size:14px;line-height:1.9}
 .roll-total{display:grid;place-items:center;line-height:1;border-radius:6px;background:#ffffff0e;min-width:26px;aspect-ratio:1;font-weight:700}
 .roll-total:first-of-type{color:var(--gold);background:#f4cf8b1a}
 .roll-history button{gap:5px;color:var(--gold);font-size:inherit;min-height:24px}
@@ -1383,15 +1390,44 @@ form+details,form+p+details{margin-top:16px}
   background-color:#001b183d;font:700 .65em/1.1 DM,sans-serif;letter-spacing:.08em
 }
 [data-spot=come]{font-size:1.08em;letter-spacing:.2em;color:#ffb69a;text-shadow:0 2px #80362d}
-.craps-board [data-spot=field]{gap:.42em;font-size:.75em;letter-spacing:.16em}
-.field-numbers{display:flex;align-items:center;gap:.48em;letter-spacing:.04em;word-spacing:.39em;font-size:min(6.2cqw,1.21em)}
-.field-numbers i{border:1.5px solid;border-radius:2em;width:1.57em;line-height:1.47;font-style:normal}
+.craps-board [data-spot=field]{gap:.45em}
+.field-numbers{
+  display:grid;align-items:center;justify-items:center;grid-template-columns:auto auto auto;
+  gap:0 .34em;letter-spacing:.01em;word-spacing:.06em;font-size:min(5cqw,43cqh,31px);
+  color:#ffde72;line-height:1
+}
+.field-end{display:flex;align-items:center;grid-row:1/3;gap:.24em}
+.field-end:last-of-type{grid-column:3}
+.field-end:first-child{flex-direction:row-reverse}
+.field-end svg{
+  width:min(108cqh,18cqw,86px);fill:currentColor;text-anchor:middle;
+  text-transform:none;letter-spacing:0;word-spacing:0
+}
+.field-end i{display:none;place-items:center;border:1.5px solid;border-radius:50%;width:1.48em;aspect-ratio:1;font-style:normal}
+.field-end b{color:#ffe7ae;font:800 max(10px,.6em)/1 DM,sans-serif;letter-spacing:0}
+.field-numbers strong{font-size:.74em;letter-spacing:.16em;color:#ffe7ae}
+.craps-board [data-spot=field] .casino-chip{--diameter:min(11.5cqw,75cqh,47px)}
+.field-numbers:has(+.casino-chip){font-size:min(4.5cqw,43cqh,31px);column-gap:.25em}
+.field-numbers:has(+.casino-chip) .field-end{gap:0}
+@container bet (max-height:45px) or (max-width:277px){
+  .field-numbers,.field-numbers:has(+.casino-chip){display:flex;gap:.4em;font-size:min(4.38cqw,51cqh,18px)}
+  .field-end svg{display:none}
+  .field-end i{display:grid}
+  .field-numbers strong{margin-left:.5em;font-size:.85em}
+}
 [data-spot=pass]{letter-spacing:.2em;color:#ffdd8e}
 .hardways{grid-template-columns:1.2fr repeat(4,1fr);grid-template-rows:1fr}
 .hardways .bet-area{flex-direction:column;gap:2px}
 .hardways .printed-pair{--pips:min(29cqw,35cqh,26px)}
 .hard-label{background:none;display:flex;align-items:center;gap:.25em;color:#ffe49d;font-size:clamp(9px,min(16cqw,30cqh),16px)}
-.hard-label b{font:700 1.32em Georgia,serif;color:inherit;letter-spacing:0}
+.hard-label b{font-size:1.32em;line-height:1;color:inherit;letter-spacing:0}
+.hard-label b,.number-value,.field-numbers{
+  font-family:var(--figures);font-variant-numeric:lining-nums tabular-nums
+}
+/* Center the cap-to-baseline area of the type within the printed box. */
+.number-value,.hard-label b,.field-end i span,.field-numbers>span:not(.field-end){
+  text-box:trim-both cap alphabetic
+}
 .number-mode,.hard-mode,.behind,.center-bets button{font:700 clamp(11px,2.85cqw,16px)/1.12 DM,sans-serif;color:var(--gold);letter-spacing:.015em}
 .number-mode,.hard-mode{background:#001b1847;text-transform:capitalize;flex-direction:column}
 .number-mode .icon{width:1em;height:1em}
@@ -1452,7 +1488,7 @@ form+details,form+p+details{margin-top:16px}
   .hardways .bet-area:has(.casino-chip) .hard-label{font-size:0;gap:0}
   .hardways .bet-area:has(.casino-chip) .hard-label b{font-size:12px}
 }
-@container board (min-width:580px){
+@container board (min-width:580px) or ((min-width:448px) and (max-height:208px)){
   .craps-board{grid-template-columns:69% 31%;grid-template-rows:1.35fr 1fr 1.14fr .8fr 1fr}
   .craps-board .hardways,.craps-board .center-bets{
     grid-template-columns:1fr 1fr;border-left:2px solid var(--paint)
@@ -1499,10 +1535,11 @@ form+details,form+p+details{margin-top:16px}
   .craps-controls>.primary{font-size:14px}
   .roll-history{font-size:11px}
 }
-@media(max-height:499px) and (min-width:481px){
-  .craps-table{--rack:40px;--tray:64px;--history:0px;--height:calc(var(--vh) - var(--header) - var(--rack) - var(--tray) - 2px)}
+@media(max-height:499px) and (orientation:landscape){
+  [data-game=craps]{--tray:64px}
+  .craps-table{--rack:40px;--history:0px;--gutter:2px}
   .roll-history{display:none}
-  .craps-felt{grid-template-columns:21% minmax(0,1fr);grid-template-rows:1fr;padding:10px;--inset:5px;--radius:16px;min-height:173px}
+  .craps-felt{grid-template-columns:21% minmax(0,1fr);grid-template-rows:1fr;padding:10px;--inset:5px;--radius:16px}
   .dice-lane{display:flex;flex-direction:column;justify-content:space-evenly;padding:0 9px 0 0}
   .open-throw{--size:min(5.65cqw,15cqh)}
   .throw-caption{font-size:11px}
@@ -1523,12 +1560,53 @@ form+details,form+p+details{margin-top:16px}
     .throw-caption{padding-inline:5px;gap:2px}
   }
 }
-@media(max-height:335px) and (min-width:481px){
-  .craps-table{--tray:50px;--rack:34px}
+@media(max-height:335px) and (orientation:landscape){
+  [data-game=craps]{--tray:56px}
+  .craps-table{--rack:34px}
   .craps-controls>.primary{height:84%}
   .craps-felt{padding:8px;--inset:4px}
   .chip-tray button{width:41px}
   .rack-line .plain{min-height:30px}
+}
+@media(max-height:270px) and (orientation:landscape){
+  body[data-game=craps]{--header:38px}
+  body[data-game=craps] #header button{min-height:36px;height:36px}
+}
+/* A browser's landscape toolbars can leave less than 300px for the
+   entire game. Share the header with the rack when it fits in one line. */
+@media(max-height:440px) and (min-width:680px){
+  body[data-game=craps] .bar{display:flex;max-width:calc(var(--table-width) + 2 * var(--margin))}
+  .table-guide{width:40px;margin-left:auto}
+  .table-guide span{display:none}
+  #warning[hidden] ~ main .craps-table{position:relative;--rack:0px;--gutter:8px;margin-top:4px}
+  #warning[hidden] ~ main .rack-line{
+    position:absolute;inset:auto 92px calc(100% + 4px) 54px;height:var(--header);
+    gap:clamp(6px,1.6cqw,16px)
+  }
+  #header[data-update-ready] ~ main .rack-line{right:134px}
+}
+/* Measure the space left after the rack, history, browser UI and safe areas.
+   An equal-depth tray takes less felt along the shorter edge. On very
+   short screens two columns keep all five targets at least 44px wide. */
+@container play (width > 420px) and (aspect-ratio > 1) and ((height >= 236px) or (aspect-ratio > 2)){
+  .craps-felt{--height:100%;width:calc(100% - var(--tray))}
+  .craps-controls{
+    position:absolute;inset:0 0 0 auto;width:var(--tray);height:100%;
+    flex-direction:column;justify-content:center;gap:clamp(4px,25cqh - 55px,min(3cqh,26px));padding-left:clamp(6px,1cqw,14px)
+  }
+  .craps-controls .chip-tray{flex-direction:column;gap:min(25cqh - 55px,1.8cqh,16px)}
+  .craps-controls .chip-tray button{width:clamp(44px,min(17cqh,var(--tray) * .83),82px)}
+  .craps-controls .casino-chip{--diameter:clamp(35px,min(13cqh,var(--tray) * .66),66px)}
+  .craps-controls>.primary{width:100%;height:clamp(44px,17cqh,86px);flex-direction:column;gap:2px;font-size:clamp(13px,3cqh,18px);padding:0}
+  .craps-controls>.primary span span{display:none}
+  .craps-controls>.primary .icon{width:1.35em;height:1.35em}
+}
+@container play (width > 420px) and (aspect-ratio > 2) and (height < 236px){
+  .craps-felt{width:calc(100% - 110px)}
+  .craps-controls{width:110px;padding-left:10px}
+  .craps-controls .chip-tray{display:grid;grid-template-columns:1fr 1fr;gap:min(4cqh,10px)}
+  .craps-controls .chip-tray button{width:45px}
+  .craps-controls>.primary{flex-direction:row;gap:6px;font-size:16px}
 }
 @container felt (max-height:309px) and (max-width:470px){
   .puck:not(.on){--puck:24px}
@@ -1626,9 +1704,23 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
 .print-spot{flex-direction:column;gap:4px;font:inherit;letter-spacing:inherit;text-transform:inherit;min-width:0;--focus-gap:-4px;--focus-radius:5px}
 .print-spot+.print-spot{border-left:var(--rule)}
 .print-spot .casino-chip{
-  --diameter:clamp(25px,8cqw,39px);position:absolute;right:3px;bottom:2px;rotate:9deg;z-index:2;font-size:calc(var(--diameter)*.29)
+  --diameter:clamp(20px,min(6.4cqw,var(--block)*.74),35px);flex:none;
+  font-size:calc(var(--diameter)*.87 / var(--digits))
 }
 .print-spot .casino-chip b{color:var(--color)}
+/* Keep the bet and its number together, even with a chip in every box. */
+.printed-hard button:has(.casino-chip),.printed-combos button:has(.casino-chip){
+  display:grid;grid-template-columns:auto auto;place-items:center;align-content:center;
+  gap:3px;--pips:clamp(13px,4.75cqw,24px)
+}
+.printed-hard .casino-chip,.printed-combos .casino-chip{grid-area:1/2/3/3}
+.center-print .printed-band:has(.casino-chip){gap:3%;letter-spacing:.055em}
+.center-print :is(.side-wager,.fire-spot) .casino-chip{position:absolute;right:3%;top:3%}
+.center-print .fire-spot .casino-chip{--diameter:clamp(22px,5cqw,28px);top:5%;right:5%}
+.horn-circle:has(.casino-chip){padding-top:5px}
+.center-print .horn-circle .casino-chip{
+  --diameter:clamp(18px,4.9cqw,24px);position:absolute;right:-14%;top:-9%
+}
 @media(hover:hover){.print-spot:hover{background-color:#ffdf9024;filter:brightness(1.16)}}
 .print-spot:active{filter:brightness(1.32)}
 .printed-pair{display:inline-flex;align-items:center;gap:clamp(3px,.95cqw,6px)}
@@ -1644,7 +1736,8 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
   font:bold 1.35em Georgia,serif;letter-spacing:.105em
 }
 .printed-band small{font-size:.78em;color:var(--gold)}
-.printed-band i{color:#fd655a;font:bold italic 1.3em Georgia,serif;-webkit-text-stroke:.6px #ffad8b}
+.printed-band i{color:#fd655a;font:bold italic 1.3em/1 var(--figures);-webkit-text-stroke:.6px #ffad8b}
+.printed-band span:not(.casino-chip){font-family:var(--figures);text-box:trim-both cap alphabetic}
 .craps-strip{background:#641c29;color:#ffefd2}
 .craps-strip span{font-size:.82em;letter-spacing:0}
 .horn-print{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,calc(1.08 * var(--block)))}
@@ -1652,6 +1745,7 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
 .horn-print .straight:nth-child(n+3){border-top:var(--rule)}
 .horn-print .straight:nth-child(odd){border-left:0;padding-right:18%}
 .horn-print .straight:nth-child(even){flex-direction:row-reverse;padding-left:18%}
+.straight .casino-chip{order:-1}
 .horn-print .horn-circle{
   position:absolute;inset:0;margin:auto;width:min(22%,1.82 * var(--block));aspect-ratio:1;
   border:3px double #ffe6a1;background:#10342d;border-radius:50%;gap:1px;font:bold 1.05em Georgia,serif;
@@ -1664,40 +1758,45 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
   display:grid;place-items:center;border-radius:50%;width:clamp(22px,8cqw,37px);aspect-ratio:1;font:bold 1.34em Georgia,serif
 }
 .ce-mark i+i,[data-center=props] .bet-print i+i{margin-left:-.045em;background:#123e32}
+.ce-mark .casino-chip{margin-left:5px}
 .ce-row button{text-transform:none;letter-spacing:.01em;gap:2px}
 .ce-row b{font-size:1.15em}
 .high-row{display:grid;grid-template-columns:1.32fr repeat(4,1fr);min-height:var(--block);background:#072f2780}
 .high-row>span{color:var(--gold);display:grid;place-items:center;font-size:.9em}
-.high-row button{border-left:var(--rule)}
-.high-row b{font:bold 1.5em Georgia,serif}
+.high-row button{border-left:var(--rule);flex-direction:row;gap:3px}
+.high-row b{font:bold 1.5em/1 var(--figures)}
 .printed-combos{display:grid;grid-template-columns:1fr 1.3fr 1fr;grid-auto-rows:calc(var(--block) * 1.05)}
 .printed-combos button:nth-child(n+4){border-top:var(--rule)}
 .printed-combos button:nth-child(4){border-left:0}
 .printed-combos b{letter-spacing:.03em}
 .printed-combos button:nth-child(3n+2){background:#002a2052;color:var(--gold)}
 .hop-line,.hop-pay{display:flex;align-items:stretch;min-height:var(--block)}
-.hop-line .hop-pair{flex:1;border-left:var(--rule)}
+.hop-line .hop-pair{flex:1;border-left:var(--rule);flex-direction:row}
 .hop-line>b,.hop-total{width:21%;gap:.37em;background:#07302969;display:flex;align-items:center;justify-content:center;flex-direction:row}
 .single-hops>b{width:15%}
 .single-hops>b:nth-child(3){border-left:var(--rule)}
 .hop-total small{color:var(--gold);text-transform:uppercase;font-size:.8em}
-.hop-total b,.hop-line>b{font:bold 1.45em Georgia,serif}
+.hop-total b,.hop-line>b{font:bold 1.45em/1 var(--figures)}
 .hop-pay{background:#092e27;justify-content:space-evenly;align-items:center;min-height:34px}
 .hop-pay span+span{color:#ffda82}
 .hops-print .printed-band{font-size:1.08em;gap:1em}
-.hops-print .printed-band span{color:var(--gold);letter-spacing:.03em}
+.hops-print .printed-band span:not(.casino-chip){color:var(--gold);letter-spacing:.03em}
 
 /* Proposition circles and the two different sets of hit markers. */
 .bonus-print,.fire-print{padding:3cqw .45cqw 1.6cqw}
 .printed-cap,.bonus-rule{color:var(--gold);letter-spacing:.16em;display:flex;align-items:center;justify-content:center;gap:12px}
 .printed-cap{font:bold 1.32em Georgia,serif}
+.fire-print .printed-cap{font-family:var(--figures)}
 .printed-cap:before,.printed-cap:after{content:'';flex:1;border-block:1px solid #efd38f9c;height:3px}
 .bonus-rule{font-size:.91em;line-height:1.42;margin:4cqw auto 0;letter-spacing:.055em}
 .bonus-rule+small{display:block;line-height:1.4;margin:8px auto 0;max-width:32em}
 .center-print .targets{display:flex;justify-content:space-between;align-items:center;gap:2.25cqw;margin:3.4cqw auto}
 .targets i{
   flex:1;display:grid;place-items:center;aspect-ratio:1;border:var(--rule);border-radius:50%;background:#082c2580;
-  font:bold 1.65em Georgia,serif;box-shadow:inset 0 0 0 3px #0b4935,inset 0 0 0 4px #ebe3b456;color:var(--paper)
+  font:bold 1.65em/1 var(--figures);box-shadow:inset 0 0 0 3px #0b4935,inset 0 0 0 4px #ebe3b456;color:var(--paper)
+}
+.targets i span,.printed-band i,.high-row b,.hop-total b,.hop-line>b span{
+  font-variant-numeric:lining-nums tabular-nums;letter-spacing:0;text-box:trim-both cap alphabetic
 }
 .targets .covered{
   color:#101e18;border:2px solid #fff7de;background:radial-gradient(ellipse at 34% 27%,#fffefa,#ffe6ae);
@@ -1715,7 +1814,6 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
   width:30cqw;background:radial-gradient(ellipse,#c03d30,#821629);box-shadow:inset 0 0 0 3px #702023,inset 0 0 0 5px #ffdb91,0 0 0 2px #ffc65f3b
 }
 .side-wager[data-spot=all] .bonus-circle>span{font-size:.8em}
-.side-wager .casino-chip{bottom:16%;right:2%}
 .side-wager>small{font-size:clamp(9px,2.8cqw,13px)}
 .bonus-circle small,.fire-spot small{font-weight:800;letter-spacing:.045em;color:var(--gold)}
 .bet-three{
@@ -1730,14 +1828,25 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
 .fire-center:after{transform:scaleX(-1) skewY(6deg)}
 .fire-center .fire-spot{width:clamp(128px,42cqw,198px);--focus-radius:100%;gap:1.15cqw}
 .printed-flame{height:41%;margin-top:-3%;filter:drop-shadow(0 1px #6c1b21)}
-.fire-spot b{font:bold italic clamp(18px,6cqw,29px)/1 Georgia,serif;text-shadow:0 2px #761820;letter-spacing:.015em}
+.fire-spot>b{font:bold italic clamp(18px,6cqw,29px)/1 Georgia,serif;text-shadow:0 2px #761820;letter-spacing:.015em}
 .fire-spot small{font-size:clamp(11px,3.15cqw,16px);text-transform:uppercase}
 .fire-pays{display:grid;grid-template-columns:repeat(3,1fr);border-block:var(--rule);background:#062f2780}
 .fire-pays span{padding:2.8cqw 0;display:grid;gap:7px;color:var(--gold);font-size:1.14em}
 .fire-pays span+span{border-left:var(--rule)}
 .fire-pays b{font-size:.84em;color:var(--paper)}
 .fire-pays .earned{background:#81202c}
-@container center-menu (max-width:320px){
+/* Use the cloth width in landscape, where the tab list is a separate column. */
+@container (max-width:410px){
+  .center-print .straight:has(.casino-chip),.hop-total:has(.casino-chip){
+    display:grid;grid-template-columns:auto auto;align-content:center;justify-items:center;gap:3px
+  }
+  .straight .casino-chip,.hop-total .casino-chip{grid-area:1/2/3/3}
+  .straight:nth-child(odd) .casino-chip{grid-column:1}
+  .straight:has(.casino-chip),.hop-pair:has(.casino-chip){--pips:clamp(14px,5.4cqw,21px)}
+  .printed-combos button:has(.casino-chip){font-size:clamp(10px,3cqw,14px)}
+  .printed-combos button:has(.casino-chip) small{font-size:clamp(9px,2.6cqw,12px)}
+}
+@container (max-width:320px){
   .center-tabs button{font-size:11px}
   .center-tray b{font-size:15px}
   .center-print .straight{gap:.6cqw;flex-direction:column}
@@ -1770,7 +1879,7 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
   .bonus-circle{max-width:98px;font-size:min(1.28em,17px)}
   .side-wager[data-spot=all] .bonus-circle{max-width:112px}
   .fire-center .fire-spot{max-width:140px;gap:4px}
-  .fire-spot b{font-size:21px}
+  .fire-spot>b{font-size:21px}
   .fire-pays span{padding:10px 0}
   .bonus-rule{margin-top:9px}
   .bet-three{margin-top:9px}
@@ -1791,7 +1900,7 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
   .center-tray .casino-chip{--diameter:clamp(28px,4.75cqw,37px)}
   .center-print{
     container-type:inline-size;--felt-space:calc(100dvh - var(--safe-t) - var(--safe-b) - 26px);
-    --block:clamp(38px,(var(--felt-space) - 36px)/9.7,45px);--pips:23px;font-size:13px
+    --block:clamp(38px,(var(--felt-space) - 36px)/9.7,45px);--pips:clamp(15px,4.8cqw,23px);font-size:clamp(11px,2.6cqw,13px)
   }
   .hops-print{--block:clamp(35px,(var(--felt-space) - 56px)/10,43px)}
   .bonus-print,.fire-print{padding-top:1cqw}
@@ -1800,7 +1909,7 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
   .targets i{max-width:50px}
   .bonus-rule{margin-top:1.7cqw}
   .fire-pays span{padding:1.8cqw 0}
-  .fire-center .fire-spot b{font-size:18px}
+  .fire-center .fire-spot>b{font-size:18px}
 }
 
 /* Carry the same marks onto the main layout wherever the row has room. */
@@ -1846,7 +1955,10 @@ dialog[data-kind=throw] .dialog-panel{
   width:min(800px,100% - 20px,max(373px,(var(--vh) - 215px)*1.33));padding:10px 16px 15px;
   max-height:calc(100% - 14px);container-type:inline-size
 }
-[data-kind=throw] .dialog-head{margin-bottom:8px}
+[data-kind=throw] .dialog-head{margin-bottom:8px;gap:clamp(6px,3cqw,16px)}
+.throw-style{display:flex;margin-left:auto;background:#0c1111;border-radius:12px;padding:3px;box-shadow:0 0 0 1px var(--line)}
+.throw-style button{font-size:clamp(12px,3.8cqw,14px);padding:0 clamp(7px,3cqw,18px);height:35px;color:var(--muted);border-radius:9px}
+.throw-style [aria-pressed=true]{background:var(--gold);color:#231e12}
 .throw-surface{position:relative;min-width:0;align-self:center}
 .throw-lane canvas{
   display:block;width:100%;height:min(105cqw,max(164px,var(--vh) - 222px));border-radius:12px;
@@ -1859,7 +1971,9 @@ dialog[data-kind=throw] .dialog-panel{
 .throw-readout b{color:var(--gold);white-space:nowrap}
 .throw-readout span{color:var(--muted);font-size:14px;line-height:1.25}
 .throw-settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:7px}
-.throw-settings label{display:grid;align-items:center;grid-template-columns:auto auto;gap:1px;font-weight:600;font-size:14px}
+.throw-settings label:where(:not([hidden])){display:grid;align-items:center;grid-template-columns:auto auto;gap:1px;font-weight:600;font-size:14px}
+.throw-meter:not([hidden]){display:grid;align-items:center;gap:1px;font-size:14px;font-weight:600}
+.throw-meter b{font-size:17px;color:var(--gold);font-variant-numeric:tabular-nums}
 .throw-settings output{color:var(--gold);text-align:right;font-variant-numeric:tabular-nums}
 .throw-settings input{grid-column:1/-1;display:block;width:100%;min-width:0;cursor:pointer;accent-color:var(--gold);height:35px;margin:0}
 .throw-settings:has(:disabled){opacity:.58}
@@ -1873,11 +1987,14 @@ dialog[data-kind=throw] .dialog-panel{
 .throw-choice button{font-size:15px;height:44px;min-width:94px;padding:0 12px}
 .throw-choice #fresh{border:1px solid var(--line);background:#ffffff0c;border-radius:10px}
 @container(max-width:490px){
+  [data-kind=throw] .dialog-head h2{font-size:clamp(16px,5.6cqw,20px)}
   .throw-readout{font-size:14px;min-height:36px}
   .throw-readout span{font-size:13px}
   .throw-settings{gap:0}
   .throw-settings label{grid-column:1/-1;grid-template-columns:77px minmax(0,1fr) 54px;font-size:13px;gap:7px}
   .throw-settings input{grid-area:1/2;height:39px}
+  .throw-meter:not([hidden]){grid-column:1/-1;display:flex;justify-content:space-between;height:39px;font-size:13px;border-bottom:1px solid var(--line)}
+  .throw-meter b{font-size:15px}
   .throw-lane canvas{height:min(110cqw,max(168px,var(--vh) - 268px))}
   .throw-choice [role=group]{padding:12px}
   .throw-choice button{font-size:14px;padding:0 8px}
@@ -1886,6 +2003,7 @@ dialog[data-kind=throw] .dialog-panel{
   dialog[data-kind=throw] .dialog-panel{width:min(100% - 14px,var(--vh)*1.38 + 180px);padding:7px 14px 9px}
   [data-kind=throw] .dialog-head{margin:0 0 5px;height:34px}
   [data-kind=throw] .dialog-head h2{font-size:18px}
+  .throw-style button{height:28px}
   .throw-lane{display:grid;grid-template-columns:minmax(0,1fr) clamp(149px,30cqw,210px);gap:14px}
   .throw-lane canvas{height:min(64cqw,max(125px,var(--vh) - 81px))}
   .throw-foot{display:flex;flex-direction:column;margin:0;justify-content:space-evenly}
@@ -1894,13 +2012,17 @@ dialog[data-kind=throw] .dialog-panel{
   .throw-settings{grid-template-columns:1fr;gap:2px}
   .throw-settings label{grid-template-columns:auto auto;font-size:13px;gap:0}
   .throw-settings input{grid-area:2/1/3/3;height:clamp(25px,var(--vh)*.095,42px)}
+  .throw-meter:not([hidden]){display:flex;justify-content:space-between;min-height:36px;font-size:13px}
+  .throw-meter b{font-size:14px}
   .throw-choice [role=group]{padding:10px}
 }
 @media(orientation:landscape) and (max-height:293px){
   .throw-readout b{display:none}
-  .throw-readout{min-height:32px}
-  .throw-readout span{margin:0}
-  .throw-settings{margin-top:3px}
+  .throw-readout{min-height:28px}
+  .throw-readout span{margin:0;font-size:12px;line-height:1.17}
+  .throw-settings{margin-top:2px;gap:0}
+  .throw-settings label{font-size:12px;line-height:1.1}
+  .throw-meter:not([hidden]){min-height:32px}
 }
 .throw-picks:not([hidden]){position:absolute;inset:0}
 .throw-picks button{
