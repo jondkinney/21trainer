@@ -1,3 +1,4 @@
+:root{--he-chart-column:44px;--he-chart-column-small:38px;--he-chart-panel-gap:26px;--he-chart-panel-gap-short:22px;--he-landscape-rail:22px;--he-landscape-buttons:174px;--he-landscape-gap:10px;--he-landscape-count-height:94px;--he-landscape-button-gap:8px;--he-count-label-gap:10px;--he-count-button-gap:10px;--he-move-button-gap:15px;}
 @font-face{font-family:DM;src:url('./dm-sans.woff2') format('woff2');font-weight:100 1000;font-display:swap}
 :root{
   color-scheme:dark;
@@ -489,7 +490,7 @@ button.deck:active:not(:disabled){transform:rotate(var(--deck-angle,5deg)) scale
 @keyframes turn-card{from{transform:perspective(400px) rotateY(86deg)}}
 @keyframes deal{from{opacity:.15;transform:translate(26px,-15px) rotate(7deg)}}
 .actions,.end{height:var(--buttons);margin-top:var(--gap)}
-.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--he-move-button-gap)}
 .H{--tone:#79dfae}
 .S{--tone:#ff9085}
 .D{--tone:#ffda90}
@@ -514,13 +515,15 @@ button.deck:active:not(:disabled){transform:rotate(var(--deck-angle,5deg)) scale
 /* Reference and training records */
 .reference{margin-top:18px;padding:10px 18px 12px;height:calc(var(--tools) + var(--height) + var(--gap) + var(--buttons) + var(--under) - 24px);overflow:auto}
 .reference-head h2{margin-right:auto;font-size:20px}
-.legend{display:flex;flex-wrap:wrap;justify-content:space-between;padding:9px 0;font-size:13px;gap:5px}
+/* Align the key with the ten play columns, including the table's 2px gutters. */
+.legend,.chart{--label-width:var(--he-chart-column)}
+.legend{display:flex;justify-content:space-between;padding:9px 2px 9px calc(var(--label-width) + 4px);font-size:13px;gap:5px;white-space:nowrap}
 .legend b{background:var(--tone);color:#15221e;border-radius:5px;display:inline-block;width:21px;text-align:center;margin-right:2px}
 .chart{border-spacing:2px;table-layout:fixed;text-align:center;font-size:13px;line-height:1.05;width:100%;height:min(64dvh,712px)}
 .reference .chart{height:calc(100% - 117px)}
 .chart th,.chart td{padding:1px 0;border-radius:3px;font-weight:650}
 .chart th{color:#bac7c3}
-.chart th:first-child{width:14%}
+.chart th:first-child{width:var(--label-width);text-align:left;text-indent:-2px}
 .chart tr:has(th+th) th:first-child{color:var(--gold)}
 .chart td{color:var(--tone);background:color-mix(in srgb,var(--tone) 17%,transparent)}
 .chart .cell{background:var(--tone);color:#111;outline:1.5px solid #fff;outline-offset:0}
@@ -703,21 +706,26 @@ form+details,form+p+details{margin-top:16px}
   .chart{font-size:12px}
   .legend{font-size:12px}
 }
+@media(max-width:370px){
+  .legend,.chart{--label-width:var(--he-chart-column-small)}
+  .legend{font-size:11px;gap:3px}
+  .legend b{width:17px;margin-right:0}
+}
 @media(max-height:700px) and (min-height:500px){
   .layout{--tools:50px;--buttons:58px;--gap:9px;--spare:1px;--under:46px}
   .chart{border-spacing:2px 1px;font-size:11.5px}
   dialog[data-kind=chart] .dialog-panel{padding:3px 12px 8px}
   dialog[data-kind=chart] .chart{height:calc(var(--vh) - 148px)}
-  .legend{padding:3px 0 6px}
+  .legend{padding-block:3px 6px}
 }
 @media(min-width:800px){
-  .layout.side{--tools:clamp(54px,8dvh,78px);--buttons:clamp(55px,8.4dvh,74px);--gap:12px;--under:48px;--spare:4px;--height:clamp(280px,calc(var(--vh) - var(--header) - var(--tools) - var(--buttons) - var(--under) - var(--gap) - var(--spare)),700px);gap:26px}
+  .layout.side{--tools:clamp(54px,8dvh,78px);--buttons:clamp(55px,8.4dvh,74px);--gap:12px;--under:48px;--spare:4px;--height:clamp(280px,calc(var(--vh) - var(--header) - var(--tools) - var(--buttons) - var(--under) - var(--gap) - var(--spare)),700px);gap:var(--he-chart-panel-gap)}
 }
 @media(max-height:700px) and (min-width:800px){
   .reference{margin-top:7px;padding:2px 12px 6px;height:calc(var(--vh) - var(--header) - 14px)}
   .reference .chart{height:calc(100% - 98px);font-size:11px;line-height:1}
   .reference .chart-foot{margin:3px 0}.reference td,.reference th{padding:0}
-  .layout.side{gap:22px}
+  .layout.side{gap:var(--he-chart-panel-gap-short)}
 }
 /* Leave room for the Duo's rounded corners. Use the spare space under
    the table and the footer padding, keeping both panels at full size. */
@@ -998,7 +1006,7 @@ form+details,form+p+details{margin-top:16px}
   --strip:clamp(56px,8.4dvh,72px);
   --height:max(164px,calc(var(--available) - var(--strip)));
 }
-.card-drill{display:grid;grid-template-columns:minmax(125px,1.55fr) repeat(3,1fr);align-items:stretch;gap:10px;height:var(--strip);padding-top:calc(var(--strip)*.17)}
+.card-drill{display:grid;grid-template-columns:minmax(125px,1.55fr) repeat(3,1fr);align-items:stretch;gap:var(--he-count-button-gap);height:var(--strip);padding-top:calc(var(--strip)*.17)}
 .card-drill [data-delta]{border-radius:12px;font-size:22px;font-weight:750;background:#202b29;border:1px solid #ffffff30;color:var(--ink);box-shadow:0 2px 4px #0002}
 .card-drill [data-delta]:active:not(:disabled){background:#305344}
 .card-drill [data-delta]:disabled,.with-drill .end .primary:disabled{opacity:.48}
@@ -1048,7 +1056,7 @@ form+details,form+p+details{margin-top:16px}
 @media(max-height:499px){
   .game.with-drill{--strip:49px;--height:max(88px,calc(var(--available) - var(--strip) - 2px))}
   .game.with-drill{--ring:2px;--caret:5px}
-  .game.with-drill .house,.game.with-drill .felt:not(.crowded) .player{row-gap:10px}
+  .game.with-drill .house,.game.with-drill .felt:not(.crowded) .player{row-gap:var(--he-count-label-gap)}
   .card-drill{padding-top:5px}
   .card-drill [data-delta]{font-size:18px}
 }
@@ -1141,6 +1149,50 @@ form+details,form+p+details{margin-top:16px}
   .layout-tools .primary,.layout-tools .plain,.layout-choice button{min-height:32px}
   .layout-field select{height:35px}
   .layout-range input,#fine-adjust,.fine-step{height:36px}
+}
+
+/* On short phones, give both rows of play controls a single column.
+   Measure the available width after the safe areas. Leave at least
+   480px of felt for the three objects and 44px per count button. */
+@media(orientation:landscape) and (min-height:350px) and (max-height:499px){
+  .layout:has(>.game.with-drill){container:landscape/inline-size}
+  @container landscape (min-width:638px){
+    .game.with-drill{
+      --height:calc(var(--vh) - var(--header) - var(--tools) - var(--under) - 3px);
+      --strip:var(--he-landscape-count-height);
+      display:grid;column-gap:var(--he-landscape-gap);
+      grid-template-columns:minmax(0,1fr) clamp(148px,100% - 496px,var(--he-landscape-buttons));
+      grid-template-rows:var(--tools) calc(var(--height) - var(--strip)) var(--strip) var(--under)
+    }
+    .game .toolbar,.game .layout-top{grid-area:1 / 1 / 2 / 3}
+    .game .felt{grid-area:2 / 1 / 4;width:100%;container-type:inline-size;--inset:8px;--row-inset:var(--he-landscape-rail)}
+    .game .below,.game .layout-range{grid-area:4 / 1 / 5 / 3}
+    .game .actions,.game .end{grid-area:2 / 2;margin:0;height:auto;gap:var(--he-landscape-button-gap)}
+    .game .actions{grid-template:1fr 1fr / 1fr 1fr}
+    .game .actions .move{flex-direction:column;gap:4px;padding:0;font-size:15px;border-radius:13px}
+    .game .actions .move svg{width:25px;height:25px}
+    .game .end{flex-direction:column;justify-content:center;padding:0}
+    .game .end .primary{width:100%;height:clamp(44px,14dvh,58px);min-height:44px;padding-inline:6px;font-size:14px}
+    .game .result{gap:6px}
+    .game .result b{font-size:14px}
+    .game .result small{font-size:11px}
+    .game .result .icon{width:20px;height:20px}
+    .game .card-drill{grid-area:3 / 2;grid-template:36px 1fr / repeat(3,1fr);gap:0 6px;padding:0}
+    .game .drill-prompt{grid-column:1 / -1;justify-content:center;padding:0}
+    .game .drill-prompt [role=status]>span{
+      display:flex;align-items:center;gap:6px;white-space:nowrap;letter-spacing:-.02em;font-size:clamp(11px,1.7cqw,12px)
+    }
+    .game .drill-prompt small{display:flex;align-items:center;gap:4px;margin:0;padding-left:6px;font-size:inherit;line-height:1;border-left:1px solid #ffffff26}
+    .game .card-drill [data-delta]{font-size:20px}
+    .game .actions kbd,.game .card-drill kbd{display:none}
+    /* Keep the table in the same grid cells during adjustment. */
+    .game .layout-tools{display:contents}
+    .game .layout-tools .line{grid-area:2 / 2 / 4;flex-direction:column;align-items:stretch;justify-content:center;gap:10px}
+    .game .layout-tools .line button{min-height:44px;border-radius:12px}
+    .game .layout-tools .line .primary{order:-1}
+    .game .layout-tools .line .plain{background:#202b29;border:1px solid var(--line)}
+    .game #layout-defaults{flex-direction:column;gap:0}
+  }
 }
 
 .dice{display:flex;align-items:center;justify-content:center;gap:calc(var(--size)*.52);pointer-events:none}
