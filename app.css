@@ -249,6 +249,29 @@ dialog[data-kind=settings] .dialog-panel{
   .settings-tabs button{min-height:0}
 }
 
+.keycaps{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:11px;white-space:nowrap}
+.keycaps kbd,.setting kbd{
+  display:inline-grid;place-items:center;min-width:25px;height:25px;padding:0 6px;border-radius:6px;
+  border:1px solid #edd7a342;box-shadow:0 1px #0006;background:#f4cf8b0c;color:var(--gold);
+  font:700 13px/1 DM,system-ui,sans-serif
+}
+.tooltip .keycaps{display:flex;margin-top:7px}
+dialog[data-kind=shortcuts] .dialog-panel{container-type:inline-size;padding:16px 22px 18px}
+body[data-game=blackjack] dialog[data-kind=shortcuts] .dialog-panel{width:min(688px,100% - 24px)}
+.shortcut-groups{display:grid;gap:12px 28px;margin-top:10px}
+.shortcut-groups h3{font-size:13px;color:var(--gold);margin:0 0 5px;letter-spacing:.025em}
+.shortcut-row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px;min-height:35px}
+.shortcut-row+.shortcut-row{border-top:1px solid var(--line)}
+.shortcut-groups+.fine{margin:13px 0 0}
+@container(min-width:555px){
+  .shortcut-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shortcut-groups section:nth-child(3){grid-column:2;grid-row:1}
+}
+@media(max-width:380px){
+  dialog[data-kind=shortcuts] .dialog-panel{padding:9px 14px 14px}
+  [data-kind=shortcuts] h2{font-size:20px}
+}
+
 /* Shared game switcher and the first-launch table selection. */
 .brand{min-height:44px;font-size:22px;line-height:1.05;letter-spacing:-.055em;gap:8px}
 .mark{flex:none;overflow:visible;height:auto}
@@ -442,7 +465,7 @@ button.deck:active:not(:disabled){transform:rotate(13deg) scale(.97)}
 .move{border-radius:15px;background:var(--tone);color:#14201e;position:relative;font-size:20px;font-weight:750;letter-spacing:-.03em;gap:11px;box-shadow:inset 0 2px #ffffff3d,inset 0 -3px #16151225,0 4px 8px #0003;padding-right:12px}
 .move .icon{width:1.24em;height:1.24em}
 .move:disabled{background:#292d35;box-shadow:inset 0 0 0 1px #ffffff0c;color:#888c9e}
-kbd{font:650 13px/1 DM,sans-serif;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;border:1px solid #151a1a3b;color:#172323bf;background:#ffffff21;position:absolute;right:15px}
+.game kbd{font:650 13px/1 DM,sans-serif;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;border:1px solid #151a1a3b;color:#172323bf;background:#ffffff21;position:absolute;right:15px}
 .move:disabled kbd{color:inherit;background:#ffffff0a;border-color:#ffffff12}
 .below{height:var(--under);padding:0 2px;gap:27px}
 .below button{font-weight:500;gap:8px}
@@ -584,10 +607,10 @@ form+details,form+p+details{margin-top:16px}
   .metrics>span+span{padding-left:10px;margin-left:10px}
   .actions{gap:11px}
   .move{font-size:18px;gap:7px}
-  kbd{right:8px;width:21px;height:21px;font-size:11px}
+  .game kbd{right:8px;width:21px;height:21px;font-size:11px}
 }
 @container(max-width:735px){
-  .long,kbd,.metrics .long{display:none}
+  .long,.game kbd,.metrics .long{display:none}
   .move{padding:0 4px;font-size:17px}
   .actions{gap:9px}
   .toolbar{gap:16px}
@@ -772,6 +795,10 @@ form+details,form+p+details{margin-top:16px}
 .felt .shoe-stack.moving{filter:drop-shadow(3px 9px 6px #001a12c4)}
 .shoe-stack .shoe-art{flex:none;width:100%;height:auto;pointer-events:none}
 .house.placed{translate:-50% 0}
+.felt .house.adjusted{bottom:auto;height:auto}
+.house :is(.fan,.hand-label,.peek),.shoe-sample button.house{touch-action:none;cursor:grab}
+.house.moving :is(.fan,.hand-label,.peek){cursor:grabbing}
+.shoe-sample button.house:active:not(:disabled){transform:none}
 .felt.chips-right .tag,.game .felt.chips-right .wager{left:auto;right:4%}
 .game .felt.small-chips .wager{width:var(--chip-room);font-size:10px}
 .game .felt.small-chips .wager span{padding:2px 3px}
@@ -786,6 +813,7 @@ form+details,form+p+details{margin-top:16px}
 @media(max-height:499px){
   .house.tight .bust-chance{top:auto;bottom:1px;transform:translateX(-50%)}
   .game .house.tight .with-chance .peek{width:2.4em}
+  .game .house.adjusted.tight .bust-chance{bottom:0;transform:translate(-50%,100%)}
 }
 @media(min-height:500px){
   .felt:not(:has(.shoe-stack)):has(:where(.multiple,.player .slot:nth-child(3))) .house:has(.slot:nth-child(3)){
@@ -837,10 +865,25 @@ form+details,form+p+details{margin-top:16px}
 .drill-prompt{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:10px;line-height:1.22;font-size:15px;padding-left:5px}
 .drill-prompt small{font-size:13px;white-space:nowrap;font-weight:650;margin-top:3px}
 .drill-prompt .i-help{display:inline-block;vertical-align:-.12em;width:1em;height:1em}
-.count-card{flex:none;color:#152129;background:#fffdf7;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;border-radius:6px;font-weight:800;height:calc(var(--strip)*.72);aspect-ratio:5/7;font-size:calc(var(--strip)*.285)}
-.count-card.red{color:#c72a39}
-.count-card svg{width:.85em;height:.85em;margin-top:2px}
-.drill-prompt:has(.bad) .count-card{box-shadow:0 0 0 2px var(--red)}
+/* Keep the rank visible and the fan in deal order, even when the next
+   card overlaps the right edge of the one being counted. */
+.count-target{--marker:#ffcf65;--ring:clamp(2px,.46cqw,4px)}
+.count-target.retry{--marker:#ff756a}
+.count-target>.card,.mini-card.count-target{
+  outline:var(--ring) solid var(--marker);outline-offset:1px;
+  box-shadow:0 0 0 1px #342509,0 0 0 calc(var(--ring) + 2px) #30230cac,0 3px 16px #00120e70
+}
+.count-target:before{
+  content:"";position:absolute;left:17%;bottom:calc(100% + var(--ring) + 4px);pointer-events:none;
+  width:clamp(10px,2.6cqw,17px);aspect-ratio:1.6;transform:translateX(-50%);
+  clip-path:polygon(0 0,100% 0,50% 100%);background:var(--marker)
+}
+@container(max-width:500px){
+  .slot.count-target:before{width:9px;height:4px;bottom:calc(100% + 3px)}
+}
+.mini-card.count-target{position:relative;--ring:2px;outline-offset:0}
+.mini-card.count-target:before{left:50%;width:9px;bottom:calc(100% + 2px)}
+.multiple:has(.turn) .player:not(.turn):has(.count-target){opacity:1}
 @container(max-width:550px){
   .card-drill{gap:7px;grid-template-columns:minmax(112px,1.52fr) repeat(3,1fr)}
   .card-drill [data-delta]{font-size:19px;border-radius:10px}
@@ -850,10 +893,10 @@ form+details,form+p+details{margin-top:16px}
 @container(max-width:366px){
   .card-drill{grid-template-columns:109px repeat(3,1fr);gap:6px}
   .drill-prompt{font-size:11px}
-  .count-card{height:37px;font-size:15px}
 }
 @media(max-height:499px){
   .game.with-drill{--strip:49px;--height:max(112px,calc(var(--available) - var(--strip) - 2px))}
+  .game .slot.count-target:before{width:9px;height:4px;bottom:calc(100% + 3px)}
   .card-drill{padding-top:5px}
   .card-drill [data-delta]{font-size:18px}
 }
@@ -863,6 +906,9 @@ dialog[data-kind=shoe-editor] .dialog-panel{
   container:shoe-panel / size;
   display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;padding:12px 20px 17px
 }
+.layout-choice{display:flex;background:var(--bg);border:1px solid var(--line);gap:3px;border-radius:13px;padding:3px}
+.layout-choice button{min-height:36px;padding:0 16px;font-size:14px;border-radius:9px;color:var(--muted)}
+.layout-choice button[aria-pressed=true]{background:var(--gold);color:#281f0f}
 .shoe-editor{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:13px}
 .shoe-sample{min-height:0;container-type:inline-size;display:flex;flex-direction:column;gap:8px}
 .shoe-sample .felt{--inset:7px;--radius:16px;flex:1;touch-action:none;height:auto}
