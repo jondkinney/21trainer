@@ -1159,19 +1159,20 @@ form+details,form+p+details{margin-top:16px}
   .layout-range input,#fine-adjust,.fine-step{height:36px}
 }
 
-/* On short phones, give both rows of play controls a single column.
+/* On short phones, keep all moves beside the table, with or without Hi-Lo.
    Measure the available width after the safe areas. Leave at least
    480px of felt for the three objects and 44px per count button. */
 @media(orientation:landscape) and (max-height:499px){
-  .layout:has(>.game.with-drill){container:landscape/inline-size}
+  .layout{container:landscape/inline-size}
   @container landscape (min-width:638px){
-    .game.with-drill{
+    .layout .game{
       --height:max(112px,calc(var(--vh) - var(--header) - var(--tools) - var(--under) - 3px));
-      --strip:var(--he-landscape-count-height);
+      --strip:0px;
       display:grid;column-gap:var(--he-landscape-gap);
       grid-template-columns:minmax(0,1fr) clamp(148px,100% - 496px,var(--he-landscape-buttons));
       grid-template-rows:var(--tools) calc(var(--height) - var(--strip)) var(--strip) var(--under)
     }
+    .game.with-drill{--strip:var(--he-landscape-count-height)}
     .game .toolbar,.game .layout-top{grid-area:1 / 1 / 2 / 3}
     .game .felt{grid-area:2 / 1 / 4;width:100%;container-type:inline-size;--inset:8px;--row-inset:var(--he-landscape-rail)}
     .game .below,.game .layout-range{grid-area:4 / 1 / 5 / 3}
@@ -1209,12 +1210,12 @@ form+details,form+p+details{margin-top:16px}
           var(--height) + var(--tools) - 93px - var(--he-landscape-button-gap))
       }
       .game .toolbar,.game .layout-top,.game .below,.game .layout-range{grid-column-end:2}
-      .game .actions,.game .end{grid-row:1 / 3;margin-top:5px}
+      .game.with-drill :is(.actions,.end){grid-row:1 / 3;margin-top:5px}
       .game .card-drill{grid-row-end:5;height:auto}
       .game .layout-tools .line{grid-row:1 / 5}
       .game .toolbar,.game .below{container-type:inline-size;gap:10px}
-      .game .actions .move{gap:2px;font-size:14px;line-height:1.15}
-      .game .actions .move svg{width:21px;height:21px}
+      .game.with-drill .actions .move{gap:2px;font-size:14px;line-height:1.15}
+      .game.with-drill .actions .move svg{width:21px;height:21px}
     }
   }
 }
