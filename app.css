@@ -209,6 +209,10 @@ dialog h2{font-size:22px}
 .setting+.setting{border-top:1px solid var(--line)}
 
 /* Settings has one fixed frame. Changing pages never moves the tabs or close button. */
+@media (max-width:799px){
+  /* The cover sidebar occupies one edge. Use the whole remaining column. */
+  dialog[data-kind=settings]{padding-inline:var(--safe-l) var(--safe-r)}
+}
 dialog[data-kind=settings] .dialog-panel{
   container:settings / size;display:grid;grid-template-rows:auto auto minmax(0,1fr);
   width:min(478px,100% - 24px);height:min(420px,100% - 20px);padding:14px 20px 18px;overflow:clip
@@ -1260,12 +1264,12 @@ form+details,form+p+details{margin-top:16px}
 .rack-line>span{gap:8px;color:var(--muted);font-size:15px}
 .rack-line>span .icon{color:var(--gold)}
 .rack-line b{font-size:18px}
-.rack-line>button:first-of-type{margin-left:auto}
+.rack-line [data-do=undo]{margin-left:auto}
 .rack-line button{color:var(--ink);min-width:40px}
 .rack-line button:disabled{opacity:.48}
 .craps-felt{
   padding:calc(var(--inset) + 13px);padding-top:calc(var(--inset) + 5px);display:grid;
-  grid-template-rows:28% 1fr;--print:#fff2cc;--paint:#fff4cdad
+  grid-template-rows:25% 1fr;--print:#fff2cc;--paint:#fff4cdad
 }
 .dice-lane{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 5%;text-align:center}
 .dice-lane .dice{--size:min(calc(var(--height)*.126),10cqw)}
@@ -1277,15 +1281,15 @@ form+details,form+p+details{margin-top:16px}
 .dice-result>span,.dice-result small{font-size:clamp(11px,1.6cqw,14px);color:#f4eed4cf}
 .dice-result>span{letter-spacing:.14em;text-transform:uppercase;font-weight:700}
 .craps-board{
-  display:grid;grid-template-columns:1fr 21%;grid-template-rows:1.18fr 1.22fr 1.42fr .8fr 1fr;
+  display:grid;grid-template-columns:1fr 21%;grid-template-rows:1.14fr 1fr .85fr 1.35fr .82fr 1fr;
   border:2px solid var(--paint);border-radius:12px;overflow:hidden;
   font:700 clamp(16px,3.1cqw,30px)/1 Georgia,'Times New Roman',serif;color:var(--print);text-transform:uppercase
 }
 .craps-board>*,.craps-board>div>*{min-height:0;min-width:0}
 .craps-board>:not(:first-child,.hardways){border-top:1.5px solid var(--paint)}
 .place-row,.come-row,.hardways{display:grid}
-.place-row{grid-template-columns:repeat(6,minmax(0,1fr));font-size:1.24em}
-.place-row :is([data-spot=place6],[data-spot=place9]){font-size:.8em;font-style:italic}
+.place-row{grid-template-columns:1.45fr repeat(6,minmax(0,1fr));font-size:1.24em}
+.place-row :is(:nth-child(4),:nth-child(6)){font-size:.8em;font-style:italic}
 .bet-area{position:relative;letter-spacing:.045em;text-transform:inherit;font-weight:700}
 .craps-board:focus-within{overflow:visible}
 .bet-area:focus-visible{z-index:1}
@@ -1302,7 +1306,7 @@ form+details,form+p+details{margin-top:16px}
 .field-numbers{display:flex;align-items:center;gap:.5em;letter-spacing:.04em;word-spacing:.39em;font-size:1.21em}
 .field-numbers i{border:1.5px solid;border-radius:2em;width:1.57em;line-height:1.47;font-style:normal}
 [data-spot=pass]{letter-spacing:.23em;color:#ffdd8e}
-.hardways{grid-area:1 / 2 / 6 / 3;grid-template-rows:repeat(4,1fr);border-left:2px solid var(--paint)}
+.hardways{grid-area:1 / 2 / 7 / 3;grid-template-rows:repeat(5,1fr);border-left:2px solid var(--paint)}
 .hardways button+button{border-top:1.5px solid var(--paint);border-left:0}
 .hard-label{background:none;display:flex;align-items:center;gap:.4em;color:#ffe49d}
 .hard-label b{font:700 1.45em Georgia,serif;color:inherit;letter-spacing:0}
@@ -1327,13 +1331,13 @@ form+details,form+p+details{margin-top:16px}
 }
 .roll-history{height:var(--history);align-items:flex-start;justify-content:center;gap:10px;color:var(--muted);font-size:14px;line-height:1.9}
 .roll-total{display:grid;place-items:center;line-height:1;border-radius:6px;background:#ffffff0e;min-width:26px;aspect-ratio:1;font-weight:700}
-.roll-total:first-child{color:var(--gold);background:#f4cf8b1a}
+.roll-total:first-of-type{color:var(--gold);background:#f4cf8b1a}
 @container(max-width:660px){
-  .rack-line{gap:13px}
+  .rack-line{gap:11px}
   .rack-line>span,.rack-line button{font-size:12px;gap:4px}
   .rack-line b{font-size:14px}
   .craps-felt{--inset:7px;--radius:20px;padding:16px;padding-top:7px;grid-template-rows:23% 1fr}
-  .craps-board{grid-template-columns:1fr;grid-template-rows:1.1fr 1.1fr 1.36fr .82fr 1fr 1fr}
+  .craps-board{grid-template-columns:1fr;grid-template-rows:1.1fr 1fr .95fr 1.17fr .86fr 1fr 1.06fr}
   .point-label{flex-direction:column;gap:5px}
   .point-label b,.dice-result b{font-size:13px}
   .puck{width:30px}
@@ -1341,7 +1345,7 @@ form+details,form+p+details{margin-top:16px}
   .dice-lane .dice{--size:min(12.1cqw,calc(var(--height)*.108))}
   .dice-result{gap:2px}
   .dice-result>span{font-size:9px}
-  .hardways{grid-area:auto;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr;border:0;border-top:1.5px solid var(--paint)}
+  .hardways{grid-area:auto;grid-template-columns:1.2fr repeat(4,1fr);grid-template-rows:1fr;border:0;border-top:1.5px solid var(--paint)}
   .hardways button+button{border:0;border-left:1.5px solid var(--paint)}
   .hard-label,[data-spot=dontPass],[data-spot=dontCome]{font-size:.71em}
   .hard-label{letter-spacing:.04em;gap:.25em}
@@ -1360,7 +1364,7 @@ form+details,form+p+details{margin-top:16px}
   .roll-history{font-size:11px}
 }
 @media(max-height:499px){
-  .craps-table{--rack:40px;--tray:64px;--history:0px;--height:max(166px,calc(var(--vh) - var(--header) - var(--rack) - var(--tray) - 2px))}
+  .craps-table{--rack:40px;--tray:64px;--history:0px;--height:max(130px,calc(var(--vh) - var(--header) - var(--rack) - var(--tray) - 2px))}
   .roll-history{display:none}
   .craps-felt{display:grid;grid-template-columns:24% 1fr;grid-template-rows:1fr;padding:12px;--inset:5px;--radius:16px}
   .dice-lane{display:flex;flex-direction:column;justify-content:space-evenly;padding:0 12px 0 0}
@@ -1402,5 +1406,179 @@ form+details,form+p+details{margin-top:16px}
 
 @container(min-width:661px){
   .place-row button:has(.casino-chip){padding-right:min(5.5cqw,calc(var(--height)*.092))}
-  .place-row :is([data-spot=place6],[data-spot=place9]):has(.casino-chip){font-size:.6em}
+  .place-row :is(:nth-child(4),:nth-child(6)):has(.casino-chip){font-size:.6em}
+}
+
+/* Keep the point, the selected number bet and the last roll on the felt. */
+.rack-line .live-bets{min-height:34px;padding:0 9px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
+.live-bets .icon,.point-label .icon,.dice-result .icon{width:14px;height:14px;color:var(--gold)}
+.point-label b,.dice-result em,.live-bets{display:flex;align-items:center;gap:5px}
+.dice-result em{font:750 clamp(12px,2cqw,17px)/1.1 DM,sans-serif;justify-self:center}
+.dice-result small{line-height:1.2}
+.dice-result:not(:has(em)) small{color:var(--gold)}
+.number-mode,.hard-mode,.behind,.center-bets button{font:700 clamp(12px,1.8cqw,17px)/1.15 DM,sans-serif;color:var(--gold);letter-spacing:.015em}
+.number-mode,.hard-mode{background:#001b1847;text-transform:capitalize;gap:3px}
+.number-mode .icon,.center-bets .icon{width:1em;height:1em}
+.hard-mode{flex-direction:column;gap:4px}
+.hard-mode span{color:#f6e8c9;font-size:.8em}
+.hard-mode b{border-radius:30px;padding:3px 10px;font-size:.82em;background:#0a2723;color:#eadfc3;text-transform:uppercase}
+.hard-mode[aria-checked=true] b{color:#123831;background:var(--mint)}
+.resting .casino-chip{opacity:.66}
+.extra-bet{
+  position:absolute;top:3px;left:3px;padding:1px 3px;border-radius:6px;
+  background:var(--gold);color:var(--panel);font:850 10px/1.15 DM,sans-serif;letter-spacing:0
+}
+.place-row .bet-area:has(.extra-bet):not(:has(.casino-chip)){gap:3px;flex-direction:column}
+.place-row .bet-area:not(:has(.casino-chip)) .extra-bet{position:static}
+.center-bets{display:grid;grid-template-columns:.95fr 1.15fr 1.9fr .8fr;background:linear-gradient(#17362d88,#051b18a8)}
+.center-bets button{gap:7px}
+.center-bets button+button{border-left:1px solid var(--paint)}
+.center-bets em{font:750 .9em DM,sans-serif;color:#162828;background:var(--gold);padding:2px 6px;border-radius:12px}
+.line-bet{display:flex}
+.line-bet .bet-area:first-child{flex:1}
+.behind{width:31%;background:#00281980}
+.line-bet.dontPass{background-color:#001b183d}
+.line-bet.dontPass .bet-area{background:transparent}
+.line-bet:has(.behind) .bet-area:has(.casino-chip){padding-right:var(--bet-space,12%)}
+.roll-history button{gap:5px;color:var(--gold);font-size:inherit;min-height:24px}
+.roll-history button .icon{width:1.25em}
+.roll-history button:has(+.roll-total){margin-right:auto}
+@container(max-width:660px){
+  .number-mode{flex-direction:column;gap:0;font-size:clamp(10px,2.8cqw,13px)}
+  .center-bets button{gap:2px;font-size:clamp(11px,2.9cqw,14px)}
+  .center-bets em{padding:1px 4px}
+  .hard-mode{gap:2px;font-size:12px}
+  .hard-mode b{padding:2px 7px}
+  .behind{font-size:11px}
+  .roll-history:has(.roll-total) button{font-size:11px}
+  .place-row button:has(.casino-chip){line-height:1}
+  .place-row .bet-area:has(.extra-bet):has(.casino-chip) span:first-child{margin-left:13px;font-size:11px}
+  .extra-bet{font-size:8px;top:2px;left:2px;padding:1px 2px}
+  .line-bet:has(.behind) .behind:has(.casino-chip){padding-right:32px}
+  .place-row .bet-area .casino-chip,.hardways .bet-area .casino-chip{--diameter:min(26px,calc(var(--height)*.067))}
+}
+@container(max-width:390px){
+  .roll-history:has(.roll-total){gap:4px}
+  .roll-history:has(.roll-total) .roll-total{min-width:20px;font-size:11px}
+  .roll-history:has(.roll-total) .icon{display:none}
+  .center-bets .icon{display:none}
+  .rack-line{gap:8px}
+  .rack-line .live-bets{padding:0 5px}
+  .point-label b,.dice-result b{font-size:12px}
+}
+@container(max-width:335px){
+  .rack-line{gap:5px}
+  .rack-line .live-bets{border:0;padding:0 4px}
+  .hard-mode span{font-size:9px}
+  .hard-label{font-size:10px}
+}
+@media(max-height:499px){
+  .place-row .bet-area:has(.extra-bet):not(:has(.casino-chip)){flex-direction:row}
+  .place-row .bet-area:has(.casino-chip) .extra-bet{font-size:0;width:6px;height:6px}
+  .place-row .bet-area:has(.extra-bet):has(.casino-chip) span:first-child{margin-left:0}
+  .rack-line .plain{min-height:32px}
+  .number-mode{flex-direction:row}
+  .hard-mode{flex-direction:row;gap:3px}
+  .hard-mode span{font-size:9px}
+  .hard-mode b{padding:2px 4px}
+  .behind{font-size:11px}
+  .dice-result small{font-size:10px}
+  .craps-board .bet-area .casino-chip{--diameter:min(22px,calc(var(--height)*.11))}
+  .craps-board .hardways .bet-area:has(.casino-chip){padding-right:22px}
+  .hardways button:has(.casino-chip) .hard-label{font-size:10px}
+}
+@media(max-height:499px) and (max-width:740px){
+  .craps-felt{grid-template-columns:21% 1fr;padding:9px}
+  .dice-lane{padding-right:7px}
+  .point-label{flex-direction:column;gap:1px}
+  .hard-mode{flex-direction:column;gap:1px}
+  .craps-board{font-size:13px}
+  .number-mode{font-size:10px}
+  .center-bets button{font-size:11px}
+  .hard-mode span{font-size:9px}
+  .number-mode .icon,.center-bets .icon,.point-label .icon{display:none}
+}
+
+/* Bet menus and payout practice */
+dialog:is([data-kind=craps],[data-kind=pay-quiz]){padding-inline:var(--safe-l) var(--safe-r)}
+dialog[data-kind=craps] .dialog-panel{width:min(490px,100% - 22px);container:bet-menu / inline-size}
+[data-game=craps] dialog .setting>span:last-child:not(:first-child,.switch){display:flex;align-items:center;gap:7px}
+[data-game=craps] dialog [aria-pressed=true]:not([data-chip]){color:#172820;background:var(--gold)}
+[data-game=craps] dialog .setting[aria-pressed=true]{background:transparent;color:var(--gold)}
+[data-game=craps] dialog .setting .icon{color:var(--gold);flex:none}
+[data-game=craps] dialog h3{font-size:16px;color:var(--gold);margin:16px 0 8px}
+[data-game=craps] dialog p{font-size:15px}
+.bet-grid,.catalog-tabs,.prop-grid,.hop-grid,.keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.bet-grid{margin-top:10px}
+.bet-buttons{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.bet-buttons button{flex:1;padding-inline:12px;font-size:15px}
+.add-odds{color:var(--gold);font-size:14px;min-height:36px;white-space:normal;text-align:left}
+[data-game=craps] .add-odds+.setting,.payout-row{border-top:1px solid var(--line)}
+.payout-row{padding:12px 0}
+.payout-row small{margin-top:4px;line-height:1.4}
+.bet-advice{border-radius:12px;background:#f4cf8b12;color:var(--gold);padding:12px 14px;font-size:15px;margin:10px 0}
+.catalog-tabs{padding:4px;background:var(--bg);border-radius:12px;gap:2px;grid-template-columns:1fr 1fr 1.95fr .84fr;margin:10px 0}
+.catalog-tabs button{font-size:14px;border-radius:9px;min-height:40px}
+.menu-chips{display:flex;align-items:center;justify-content:space-between;--tray:60px}
+.menu-chips .chip-tray{gap:6px}
+.menu-chips .chip-tray button{width:clamp(38px,13cqw,45px)}
+.menu-chips .casino-chip{--diameter:clamp(31px,11cqw,37px)}
+.catalog-item,.bonus-row,.keypad button{background:#202b29;border:1px solid var(--line);border-radius:11px}
+.catalog-item,.bonus-row{flex-direction:column;white-space:normal;gap:4px;min-height:56px;padding:7px 3px;line-height:1.2;font-size:14px}
+.catalog-item small{color:var(--gold);font-size:12px}
+.hop-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mini-pair{display:flex;gap:4px}
+.mini-die{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);background:#ee4750;border-radius:4px;padding:3px;gap:1px;height:22px;aspect-ratio:1}
+.mini-die i{background:#fff6e4;border-radius:100%}
+.bonus-row{width:100%;margin-top:8px;align-items:stretch;padding:14px;gap:8px}
+.bonus-row span,.targets{display:flex;justify-content:space-between}
+.bonus-row small{text-align:left}
+.bonus-row b{color:var(--gold)}
+.targets i{display:grid;place-items:center;width:15%;height:32px;font-style:normal;border-radius:24px;background:#101917}
+.targets i.covered{background:var(--mint);color:#102820}
+@container bet-menu (max-width:360px){
+  .prop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .catalog-tabs button{font-size:12px}
+  .menu-chips .chip-tray{gap:3px}
+  .hop-grid{gap:4px}
+  .mini-die{height:19px}
+  .catalog-item{font-size:13px}
+}
+.pay-quiz{display:grid;gap:10px}
+.question{margin-top:8px}
+.question b{color:var(--gold);font-size:17px}
+#answer{display:block;text-align:center;background:var(--bg);font-size:26px;border-radius:12px;line-height:1.9}
+#feedback:empty{display:none}
+#feedback{margin:7px 0;line-height:1.28}
+.keypad button{height:clamp(38px,6.4dvh,56px);font-weight:700;font-size:19px}
+.keypad [data-key=Clear]{font-size:14px}
+.keypad button:disabled{opacity:.45}
+[data-kind=pay-quiz] .primary:disabled{opacity:.55}
+@media(orientation:landscape) and (max-height:595px){
+  dialog[data-kind=pay-quiz] .dialog-panel{width:min(720px,100% - 20px);padding:10px 18px}
+  .pay-quiz{grid-template-columns:1.2fr 1fr;gap:18px}
+  .key-well .fill{min-height:38px;margin-top:7px}
+  .keypad{gap:4px}
+  .keypad button{height:clamp(27px,9.5dvh,44px)}
+  .question{margin-top:0}
+  .question p{font-size:14px;margin:6px 0;line-height:1.3}
+}
+[data-game=craps] dialog .setting>span:has(.icon){display:flex;align-items:center;gap:6px}
+@container(max-width:490px){
+  .center-bets .icon{display:none}
+  .center-bets button:has(em){flex-direction:column;gap:1px}
+  .place-row :is(:nth-child(4),:nth-child(6)){font-size:clamp(11px,3.4cqw,15px)}
+  .place-row :is(:nth-child(4),:nth-child(6)):has(.casino-chip){font-size:clamp(10px,3cqw,14px)}
+}
+@media(max-height:330px){
+  .craps-table{--tray:50px;--rack:34px}
+  .craps-controls>.primary{height:84%}
+  .craps-board .bet-area{line-height:1}
+  .craps-board .center-bets button{font-size:11px}
+  .craps-board .hard-mode{font-size:10px;flex-direction:row}
+  .craps-board .hard-mode b{padding:1px 3px}
+  .craps-felt{padding:8px;--inset:4px}
+  .chip-tray button{width:41px}
+  .rack-line .plain{min-height:30px}
+  .craps-board .come-row [data-spot=dontCome]{font-size:9px}
 }
