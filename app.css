@@ -417,7 +417,7 @@ body[data-game=blackjack] #app{order:1}
 
 /* The playing surface and both card fans scale with the space available. */
 .felt{--w:min(calc(var(--height) * .211 - 7px), 20cqw)}
-.deck{position:absolute;translate:-50% -50%;transform:rotate(var(--deck-angle,13deg));cursor:grab;touch-action:none;filter:drop-shadow(1px 10px 7px #00130dc9)}
+.deck{position:absolute;translate:-50% -50%;transform:rotate(var(--deck-angle,13deg));filter:drop-shadow(1px 10px 7px #00130dc9)}
 button.deck{z-index:2;border-radius:9%}
 /* Include the exposed edges below the face of the Practice deck. */
 button.deck:not(.shoe-stack){--deck-depth:13px;--focus-bounds:0 0 calc(-1 * var(--deck-depth))}
@@ -454,7 +454,7 @@ button.deck:active:not(:disabled){transform:rotate(var(--deck-angle,13deg)) scal
 /* Reserve gold for the single card being counted. */
 .felt:has(.count-target){--focus-color:var(--blue)}
 .hand-control{position:absolute;inset:0;z-index:1}
-.house .hand-control{width:min(100%,max(100px,var(--w)*3.2));margin:auto;touch-action:none;cursor:grab}
+.house .hand-control{width:min(100%,max(100px,var(--w)*3.2));margin:auto}
 .hand-control:focus-visible::before{content:none}
 :is(.house,.player):has(.hand-control:focus-visible) .focus-target::before{content:""}
 .multiple:has(.turn) .player:has(.hand-control:focus-visible){opacity:1}
@@ -928,13 +928,13 @@ form+details,form+p+details{margin-top:16px}
   transform:none;
   filter:drop-shadow(1px 6px 4px #001a12aa);border-radius:10px
 }
-.felt button.shoe-stack:active:not(:disabled){transform:none;cursor:grabbing}
+.felt button.shoe-stack:active:not(:disabled){transform:none}
 .felt button.shoe-stack::after{inset:50% auto auto 50%;translate:-50% -50%;width:max(44px,100% + 8px);height:max(44px,100% + 8px)}
 .felt .shoe-stack.moving{filter:drop-shadow(3px 9px 6px #001a12c4)}
 .shoe-stack .shoe-art{flex:none;width:100%;height:auto;pointer-events:none}
 .house.placed{translate:-50% 0}
 .felt .house.adjusted{bottom:auto;height:auto}
-.house :is(.fan,.hand-label,.peek){touch-action:none;cursor:grab}
+.adjusting .house :is(.fan,.hand-label,.peek){touch-action:none;cursor:grab}
 .house.moving :is(.fan,.hand-label,.peek){cursor:grabbing}
 .felt.chips-right .tag,.game .felt.chips-right .wager{left:auto;right:4%}
 .game .felt.small-chips .wager{width:var(--chip-room);font-size:10px}
