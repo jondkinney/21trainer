@@ -3,6 +3,7 @@
   color-scheme:dark;
   --ink:#f5f5ef;--muted:#acb5b3;--dim:#889491;--line:#ffffff17;--bg:#0d1111;--panel:#171e1e;
   --gold:#f4cf8b;--mint:#7ce3b3;--red:#ff8980;--blue:#a0c3ff;
+  --focus-radius:10px;--focus-gap:4px;--focus-color:var(--gold);
   --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
   --safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);
   --table-bottom:var(--safe-b);
@@ -17,10 +18,20 @@
 body,h1,h2,h3,p{margin:0}
 body{min-height:100dvh;overscroll-behavior:none}
 button,input{font:inherit;color:inherit;touch-action:manipulation}
-button{display:inline-flex;justify-content:center;align-items:center;gap:8px;cursor:pointer;background:none;border:0;padding:0;white-space:nowrap;font-weight:600;-webkit-tap-highlight-color:transparent;transition:background-color .15s,filter .15s,transform .13s,color .15s;user-select:none;-webkit-user-select:none}
+button{position:relative;display:inline-flex;justify-content:center;align-items:center;gap:8px;cursor:pointer;background:none;border:0;padding:0;white-space:nowrap;font-weight:600;-webkit-tap-highlight-color:transparent;transition:background-color .15s,filter .15s,transform .13s,color .15s;user-select:none;-webkit-user-select:none}
 button:disabled{cursor:default}
 button:active:not(:disabled){transform:scale(.97)}
-:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* Draw the ring separately from the button so even round and full-bleed
+   controls keep their shape and hit area while tabbing. */
+button:focus-visible{outline:none}
+button:focus-visible::before,.focus-target::before{
+  position:absolute;inset:var(--focus-bounds,0);z-index:1;pointer-events:none
+}
+:focus-visible:not(button),button:focus-visible::before,.focus-target::before,input:focus-visible+.focus-label{
+  outline:2px solid var(--focus-color);outline-offset:var(--focus-gap);border-radius:var(--focus-radius)
+}
+button:focus-visible::before,button:focus-visible .focus-target::before{content:""}
+button:focus-visible:has(.focus-target)::before{content:none}
 h1,h2,h3,.brand{font-weight:750;letter-spacing:-.04em;line-height:1.2}
 h1{font-size:clamp(24px,3vw,34px)}
 h2{font-size:23px}
@@ -47,7 +58,7 @@ svg{display:block}
 .brand{justify-self:start;font-size:25px;gap:11px;letter-spacing:-1.3px}
 nav,.utility,.availability{display:flex;align-items:center}
 nav{gap:32px;height:100%}
-.nav-button{height:100%;color:#a7b0ae;position:relative;font-size:15px;gap:9px;letter-spacing:-.02em}
+.nav-button{--focus-bounds:calc(50% - 15px) 0;height:100%;color:#a7b0ae;position:relative;font-size:15px;gap:9px;letter-spacing:-.02em}
 .nav-button.selected{color:var(--gold)}
 .nav-button.selected:after{content:"";position:absolute;bottom:-1px;height:3px;border-radius:3px;background:currentColor;width:100%}
 .utility{justify-self:end;gap:3px}
@@ -83,7 +94,10 @@ body:is([data-game=blackjack],[data-game=craps]) main{
 [aria-checked=true] .switch{background:var(--mint)}
 [aria-checked=true] .switch:after{transform:translateX(15px);background:#17281f}
 .reference,.dialog-panel,.panel,.tiles>div,.pay-example{background:var(--panel);border:1px solid var(--line);border-radius:18px}
-.reference-head .icon-button,.dialog-head .icon-button{margin-right:-9px}
+/* Keep edge-to-edge tap targets, with the focus frame around the content. */
+.bar :is(.brand,.utility button){--focus-bounds:max(0px,(60px - var(--header))/2) 0}
+.reference-head .icon-button,.dialog-head .icon-button{margin-right:-9px;--focus-bounds:6px 5px}
+.reference-head .plain,.setting,.review-row{--focus-bounds:6px 0}
 /* The entire screen, including the space below the nav, is a tap target.
    Only the panel needs safe gutters. Equal side gutters keep it centered. */
 dialog{
@@ -134,7 +148,7 @@ dialog h2{font-size:22px}
 @media(max-width:799px) and (min-height:500px){
   :root{--margin:14px;--header:56px;--nav:62px}
   nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);height:calc(var(--nav) + var(--safe-b));padding:0 var(--safe-r) var(--safe-b) var(--safe-l);z-index:3;justify-content:space-around;gap:0}
-  .nav-button{flex-direction:column;gap:4px;font-size:12px;width:25%}
+  .nav-button{--focus-bounds:8px;flex-direction:column;gap:4px;font-size:12px;width:25%}
   .nav-button .icon{width:21px;height:21px}
   .nav-button.selected:after{bottom:auto;top:0;height:2px;width:50%}
 }
@@ -168,9 +182,6 @@ dialog h2{font-size:22px}
   .availability[data-do=reload]{display:flex;justify-content:center;width:38px;font-size:16px}
   .availability[data-do=reload] span,.availability[data-do=reload]:after{display:none}
   .bar{gap:8px}
-}
-@media(pointer:coarse){
-  dialog button:focus-visible{outline-offset:-3px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
@@ -208,7 +219,6 @@ dialog[data-kind=settings] .dialog-panel{
   border-radius:9px;color:var(--muted)
 }
 .settings-tabs button[aria-selected=true]{background:var(--gold);color:#281f0f;box-shadow:0 1px 5px #0002}
-.settings-tabs button[aria-selected=true]:focus-visible{outline-color:#392911}
 .settings-page:not([hidden]){display:flex;flex-direction:column;min-height:0;justify-content:center}
 .settings-page .setting{flex:1 1 auto;line-height:1.25;padding:6px 2px;min-height:44px}
 .settings-page .setting .icon{flex:none;color:var(--gold)}
@@ -409,12 +419,15 @@ body[data-game=blackjack] #app{order:1}
 .felt{--w:min(calc(var(--height) * .211 - 7px), 20cqw)}
 .deck{position:absolute;translate:-50% -50%;transform:rotate(var(--deck-angle,13deg));cursor:grab;touch-action:none;filter:drop-shadow(1px 10px 7px #00130dc9)}
 button.deck{z-index:2;border-radius:9%}
+/* Include the exposed edges below the face of the Practice deck. */
+button.deck:not(.shoe-stack){--focus-bounds:0 0 -13px}
 button.deck::after{content:"";position:absolute;inset:-6px -6px -14px}
 button.deck:active:not(:disabled){transform:rotate(var(--deck-angle,13deg)) scale(.97)}
 .deck .card{box-shadow:0 1px #d4ccbb,0 2px #9d968c,0 3px #eee9d8,0 4px #b9b2a4,0 6px #edeada,0 7px #a8a395,0 9px #eae6d9,0 10px #ada796,0 12px #e5e1d8,0 13px #b6ac9b}
 .wager{width:min(20cqw,calc(var(--height)*.22));position:absolute;bottom:7%;left:5%;z-index:2;flex-direction:column;gap:4px;color:#ffe2a3;font-size:14px;border-radius:10px}
+.chip-piles{position:relative;width:100%}
 .chips{width:100%;filter:drop-shadow(0 5px 4px #00130daa)}
-.wager span{background:#022d23c7;border:1px solid #ffe0a444;border-radius:8px;padding:2px 8px}
+.wager .bet-label{background:#022d23c7;border:1px solid #ffe0a444;border-radius:8px;padding:2px 8px}
 .wager b{color:#fff3cf}
 .felt:has(:where(.multiple,.player .slot:nth-child(3))) .wager{bottom:auto;top:16%}
 .print{position:absolute;width:min(101%,calc(var(--height)*1.86));left:50%;top:50%;transform:translate(-50%,-41%);color:#f4d78c;opacity:.49;z-index:-1}
@@ -438,22 +451,13 @@ button.deck:active:not(:disabled){transform:rotate(var(--deck-angle,13deg)) scal
 .peek>*{flex:none}
 /* One native button covers each hand. Its visible focus belongs around
    the cards, including the compact rows used for multiple splits. */
-.felt{--table-focus:var(--gold)}
 /* Reserve gold for the single card being counted. */
-.felt:has(.count-target){--table-focus:var(--blue)}
-.felt button:focus-visible{outline-color:var(--table-focus)}
+.felt:has(.count-target){--focus-color:var(--blue)}
 .hand-control{position:absolute;inset:0;z-index:1}
 .house .hand-control{width:min(100%,max(100px,var(--w)*3.2));margin:auto;touch-action:none;cursor:grab}
-.hand-control:focus-visible{outline:none}
-:is(.house,.player):has(.hand-control:focus-visible) .fan{
-  outline:2px solid var(--table-focus);outline-offset:clamp(5px,calc(var(--w)*.08),14px);border-radius:10px
-}
-.player:has(.hand-control:focus-visible) .mini-fan{outline:2px solid var(--table-focus);outline-offset:3px;border-radius:5px}
+.hand-control:focus-visible::before{content:none}
+:is(.house,.player):has(.hand-control:focus-visible) .focus-target::before{content:""}
 .multiple:has(.turn) .player:has(.hand-control:focus-visible){opacity:1}
-.wager:focus-visible{outline:none}
-.wager:focus-visible .chips{outline:2px solid var(--table-focus);outline-offset:4px;border-radius:10px}
-.deck:not(.shoe-stack):focus-visible{outline:none}
-.deck:not(.shoe-stack):focus-visible::after{outline:2px solid var(--table-focus);border-radius:10px}
 /* During the dealer turn the cards advance play. The label still checks the total. */
 .dealer-turn{cursor:pointer;touch-action:manipulation}
 .dealer-turn .house .hand-label{position:relative}
@@ -574,7 +578,6 @@ legend{margin-bottom:12px}
 .deck-choices,.stepper{display:flex;gap:7px;align-items:center}
 .deck-choices label{flex:1;position:relative}
 .deck-choices input{position:absolute;opacity:0;inset:0;cursor:pointer}
-.deck-choices input:focus-visible+span{outline:2px solid #fff}
 .deck-choices span,.stepper button{background:#ffffff0b;border-radius:10px;height:46px;display:grid;place-items:center;font-weight:700}
 .deck-choices input:checked+span{background:var(--gold);color:var(--bg)}
 dialog[data-kind=quiz] .dialog-panel{width:min(578px,100% - 24px);padding:14px 22px 20px}
@@ -591,7 +594,7 @@ dialog[data-kind=quiz] .dialog-panel{width:min(578px,100% - 24px);padding:14px 2
 .count-picks{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
 .count-picks button{background:#ffffff0c;border:1px solid var(--line);border-radius:9px;font-weight:700;min-height:var(--pick)}
 .count-picks button[aria-pressed=true]{background:var(--gold);border-color:transparent;color:#271d0f}
-.count-picks button:focus-visible{outline-offset:0;outline-color:var(--ink)}
+.count-picks button:focus-visible{--focus-color:var(--ink);z-index:1}
 #count-form .fine{margin:var(--space) 0 0;line-height:1.35}
 #count-form .primary{margin-top:var(--space);min-height:46px}
 /* On phones, pair opposite signs in each column and share a tall zero. */
@@ -731,7 +734,7 @@ form+details,form+p+details{margin-top:16px}
   .players,.house{gap:calc(var(--height) * .027)}
   .player{gap:calc(var(--height) * .027)}
   .wager{gap:2px;font-size:11px}
-  .wager span{padding:2px 6px}
+  .wager .bet-label{padding:2px 6px}
   .multiple:has(.slot:nth-child(4)){--w:min(calc(var(--height)*.16),12.5cqw)}
   .tag{font-size:10px;top:6%;left:5%;padding:3px 6px}
   .pays{font-size:9px;letter-spacing:.14em}
@@ -807,7 +810,7 @@ form+details,form+p+details{margin-top:16px}
 }
 
 /* Re-splits share a row on large tables. Keep each stack inside its column. */
-.mini-fan{display:none}
+.mini-fan{position:relative;display:none}
 .crowded .players{
   --columns:var(--hands);
   left:5%;width:90%;gap:8px;align-items:stretch;bottom:5%;
@@ -872,7 +875,7 @@ form+details,form+p+details{margin-top:16px}
   .game .crowded .player{padding:4px 0;gap:4px}
   .game .crowded .tag{left:4%;top:8%}
   .game .felt.crowded .wager{bottom:7%;top:auto;left:5%;width:18%;flex-direction:row}
-  .game .crowded .chips{width:26px}
+  .game .crowded .chip-piles{width:26px}
   .game .crowded .hand-number:before{content:"#"}
   .game .crowded .player .fan{--w:min(calc(var(--height)*.34),calc(60cqw / var(--columns) / var(--span)))}
 }
@@ -892,7 +895,7 @@ form+details,form+p+details{margin-top:16px}
 .house.moving :is(.fan,.hand-label,.peek){cursor:grabbing}
 .felt.chips-right .tag,.game .felt.chips-right .wager{left:auto;right:4%}
 .game .felt.small-chips .wager{width:var(--chip-room);font-size:10px}
-.game .felt.small-chips .wager span{padding:2px 3px}
+.game .felt.small-chips .wager .bet-label{padding:2px 3px}
 .game .felt.small-chips .tag{max-width:var(--chip-room);font-size:10px;padding:2px 4px;text-align:center;line-height:1.1}
 .small-chips .tag .icon{display:none}
 .house.tight .hand-label{gap:5px;letter-spacing:.09em;font-size:10px}
@@ -1020,12 +1023,9 @@ form+details,form+p+details{margin-top:16px}
 .adjusting .felt [disabled]{cursor:default;pointer-events:none}
 .adjusting .felt [data-pick]{cursor:grab}
 .adjusting .felt [data-pick]:active{cursor:grabbing}
-.adjusting .felt[data-selected=dealer] .house .fan{
-  outline:2px dashed var(--table-focus);outline-offset:clamp(5px,calc(var(--w)*.08),14px);border-radius:10px
-}
-.adjusting .felt[data-selected=stack] .deck{outline:2px dashed var(--table-focus);outline-offset:5px}
-.adjusting .felt[data-selected=stack] .deck:not(.shoe-stack){outline:none}
-.adjusting .felt[data-selected=stack] .deck:not(.shoe-stack)::after{outline:2px dashed var(--table-focus);border-radius:10px}
+/* A dashed selection remains when focus moves to the adjustment controls. */
+.adjusting [data-selected=dealer] .house:not(:has(:focus-visible)) .focus-target::before,
+.adjusting [data-selected=stack] .deck:not(:focus-visible)::before{content:"";outline-style:dashed}
 .layout-tools{display:flex;flex-direction:column;justify-content:space-evenly;height:calc(var(--buttons) + var(--under) + var(--gap) + var(--strip,0px))}
 .layout-range{display:grid;align-items:center;grid-template-columns:126px 1fr 48px;gap:14px}
 .layout-field{position:relative}
@@ -1089,7 +1089,8 @@ form+details,form+p+details{margin-top:16px}
 .place-row{grid-template-columns:repeat(6,minmax(0,1fr));font-size:1.24em}
 .place-row :is([data-spot=place6],[data-spot=place9]){font-size:.8em;font-style:italic}
 .bet-area{position:relative;letter-spacing:.045em;text-transform:inherit;font-weight:700}
-.bet-area:focus-visible{outline-offset:-4px}
+.craps-board:focus-within{overflow:visible}
+.bet-area:focus-visible{z-index:1}
 .bet-area+.bet-area{border-left:1.5px solid var(--paint)}
 .bet-area:active:not(:disabled){transform:none;background-color:#fff6bb36}
 @media(hover:hover){.bet-area:hover{background-color:#fff6bb17}}
