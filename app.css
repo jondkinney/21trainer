@@ -513,9 +513,9 @@ button.deck:active:not(:disabled){transform:rotate(var(--deck-angle,5deg)) scale
 .result .icon{width:30px;height:30px}
 
 /* Reference and training records */
-.reference{margin-top:18px;padding:10px 18px 12px;height:calc(var(--tools) + var(--height) + var(--gap) + var(--buttons) + var(--under) - 24px);overflow:auto}
+.reference{margin-top:18px;padding:var(--chart-top) 18px 12px;height:calc(var(--tools) + var(--height) + var(--gap) + var(--buttons) + var(--under) - 24px);overflow:auto}
 /* Equal side tracks keep the heading centered across the whole panel. */
-.reference,dialog[data-kind=chart] .dialog-panel{container:strategy/inline-size}
+.reference,dialog[data-kind=chart] .dialog-panel{container:strategy/inline-size;--chart-top:10px}
 .reference-head{display:grid;grid-template-columns:var(--he-chart-columns);gap:6px}
 .reference-head h2{font-size:20px;justify-self:start}
 .reference-head .plain{order:var(--he-guide-order);justify-self:start}
@@ -524,12 +524,17 @@ button.deck:active:not(:disabled){transform:rotate(var(--deck-angle,5deg)) scale
 .legend,.chart{--label-width:var(--he-chart-column)}
 .legend{display:flex;justify-content:space-between;padding:9px 2px 9px calc(var(--label-width) + 4px);font-size:13px;gap:5px;white-space:nowrap}
 .legend b{background:var(--tone);color:#15221e;border-radius:5px;display:inline-block;width:21px;text-align:center;margin-right:2px}
-.chart{border-spacing:2px;table-layout:fixed;text-align:center;font-size:13px;line-height:1.05;width:100%;height:min(64dvh,712px)}
+.chart{display:flex;flex-direction:column;min-height:min-content;border-spacing:2px;text-align:center;font-size:13px;line-height:1.05;width:100%;height:min(64dvh,712px)}
+/* Each group bounds its own sticky row. Share any extra space by row count
+   so the next heading pushes the previous one out without covering it. */
+.chart tbody{display:table;table-layout:fixed;width:100%;flex:9 0 auto}
+.chart tbody:last-child{flex-grow:11}
+.chart tr:first-child{position:sticky;top:calc(0px - var(--chart-top));z-index:1;background:var(--panel)}
+.chart tr:first-child th:first-child{color:var(--gold);box-shadow:-2px 0 var(--panel);border-radius:0}
 .reference .chart{height:calc(100% - 117px)}
 .chart th,.chart td{padding:1px 0;border-radius:3px;font-weight:650}
 .chart th{color:#bac7c3}
 .chart th:first-child{width:var(--label-width);text-align:left;text-indent:-2px}
-.chart tr:has(th+th) th:first-child{color:var(--gold)}
 .chart td{color:var(--tone);background:color-mix(in srgb,var(--tone) 17%,transparent)}
 .chart .cell{background:var(--tone);color:#111;outline:1.5px solid #fff;outline-offset:0}
 .chart-foot,.chart-note{font-size:12px;margin:6px 0 0;text-align:center}
@@ -557,7 +562,7 @@ button.deck:active:not(:disabled){transform:rotate(var(--deck-angle,5deg)) scale
 .reset{margin-top:20px}
 .values{display:flex;gap:6px;flex-wrap:wrap}
 .values span{background:#ffffff0c;padding:6px 9px;border-radius:7px;font-size:14px}
-dialog[data-kind=chart] .dialog-panel{user-select:none;-webkit-user-select:none;cursor:grab;width:min(560px,100% - 20px);padding:10px 15px 14px}
+dialog[data-kind=chart] .dialog-panel{user-select:none;-webkit-user-select:none;cursor:grab;width:min(560px,100% - 20px);padding:var(--chart-top) 15px 14px}
 dialog:is([data-kind=chart],[data-kind=shoe]) h2[tabindex="-1"]:focus{outline:none}
 dialog[data-kind=chart] .chart{height:min(702px,calc(var(--vh) - 170px))}
 dialog .tiles b{font-size:22px}
@@ -722,7 +727,7 @@ form+details,form+p+details{margin-top:16px}
 @media(max-height:700px) and (min-height:500px){
   .layout{--tools:50px;--buttons:58px;--gap:9px;--spare:1px;--under:46px}
   .chart{border-spacing:2px 1px;font-size:11.5px}
-  dialog[data-kind=chart] .dialog-panel{padding:3px 12px 8px}
+  dialog[data-kind=chart] .dialog-panel{--chart-top:3px;padding:var(--chart-top) 12px 8px}
   dialog[data-kind=chart] .chart{height:calc(var(--vh) - 148px)}
   .legend{padding-block:3px 6px}
 }
@@ -730,7 +735,7 @@ form+details,form+p+details{margin-top:16px}
   .layout.side{--tools:clamp(54px,8dvh,78px);--buttons:clamp(55px,8.4dvh,74px);--gap:12px;--under:48px;--spare:4px;--height:clamp(280px,calc(var(--vh) - var(--header) - var(--tools) - var(--buttons) - var(--under) - var(--gap) - var(--spare)),700px);gap:var(--he-chart-panel-gap)}
 }
 @media(max-height:700px) and (min-width:800px){
-  .reference{margin-top:7px;padding:2px 12px 6px;height:calc(var(--vh) - var(--header) - 14px)}
+  .reference{--chart-top:2px;margin-top:7px;padding:var(--chart-top) 12px 6px;height:calc(var(--vh) - var(--header) - 14px)}
   .reference .chart{height:calc(100% - 98px);font-size:11px;line-height:1}
   .reference .chart-foot{margin:3px 0}.reference td,.reference th{padding:0}
   .layout.side{gap:var(--he-chart-panel-gap-short)}
@@ -848,7 +853,8 @@ form+details,form+p+details{margin-top:16px}
   .game .below button{min-height:38px}
   .game .hand-label{font-size:10px;height:21px}
   .game .hand-label b{font-size:12px;padding:3px 6px}
-  dialog[data-kind=chart] .chart{height:500px}
+  dialog[data-kind=chart] .chart{height:500px;border-spacing:2px 3px}
+  .chart tr:first-child th{padding-block:3px}
 }
 
 @media(max-height:499px){
@@ -1163,6 +1169,11 @@ form+details,form+p+details{margin-top:16px}
    Measure the available width after the safe areas. Leave at least
    480px of felt for the three objects and 44px per count button. */
 @media(orientation:landscape) and (max-height:499px){
+  /* Keep a gap below the footer while reclaiming up to 12px of bottom inset. */
+  body[data-game=blackjack] main:has(.layout){
+    --table-bottom:clamp(var(--safe-b) - 12px,10px,var(--safe-b));
+    --vh:calc(100dvh - var(--safe-t) - var(--table-bottom))
+  }
   .layout{container:landscape/inline-size}
   @container landscape (min-width:638px){
     .layout .game{
