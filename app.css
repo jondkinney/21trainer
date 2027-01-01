@@ -111,8 +111,7 @@ dialog h2{font-size:22px}
 .setting{padding:16px 0;width:100%;white-space:normal;text-align:left;font-size:16px}
 .setting small{margin-top:4px}
 @media (hover:hover){
-  /* Filtering the peek button would shrink its hit area to the badge. */
-  button:not(:disabled,.peek):hover,.peek:hover>*{filter:brightness(1.08)}
+  button:not(:disabled):hover,.hand-label:has(.hand-control:hover) .peek>*{filter:brightness(1.08)}
   .plain:hover,.below button:hover,.nav-button:hover,.availability:hover{color:var(--ink)}
   .icon-button:hover,.review-row:hover{background:#ffffff0a}
 }
@@ -179,7 +178,7 @@ dialog h2{font-size:22px}
 [aria-description]{-webkit-touch-callout:none}
 .tooltip{
   position:fixed;z-index:8;pointer-events:auto;
-  width:max-content;max-width:min(260px,calc(100vw - 60px));
+  width:max-content;max-width:min(260px,100vw - var(--safe-l) - var(--safe-r) - 20px);
   padding:10px 14px;border:1px solid #55615a;border-radius:11px;
   color:var(--ink);background:#1d2825;box-shadow:0 6px 22px #0007;
   font-size:14px;line-height:1.4;font-weight:500;
@@ -255,14 +254,17 @@ dialog[data-kind=settings] .dialog-panel{
   border:1px solid #edd7a342;box-shadow:0 1px #0006;background:#f4cf8b0c;color:var(--gold);
   font:700 13px/1 DM,system-ui,sans-serif
 }
-.tooltip .keycaps{display:flex;margin-top:7px}
+.tooltip>.keycaps{display:flex;flex-wrap:wrap;margin-top:7px}
+.tooltip.key-list{max-width:min(370px,100vw - var(--safe-l) - var(--safe-r) - 20px);font-size:13px;padding:9px 12px}
+.tooltip.key-list>div{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.tooltip.key-list>div+div{margin-top:5px}
+.tooltip.key-list>div:first-child{font-weight:700;flex-wrap:wrap;gap:5px 12px}
 dialog[data-kind=shortcuts] .dialog-panel{container-type:inline-size;padding:16px 22px 18px}
 body[data-game=blackjack] dialog[data-kind=shortcuts] .dialog-panel{width:min(688px,100% - 24px)}
 .shortcut-groups{display:grid;gap:12px 28px;margin-top:10px}
 .shortcut-groups h3{font-size:13px;color:var(--gold);margin:0 0 5px;letter-spacing:.025em}
 .shortcut-row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px;min-height:35px}
 .shortcut-row+.shortcut-row{border-top:1px solid var(--line)}
-.shortcut-groups+.fine{margin:13px 0 0}
 @container(min-width:555px){
   .shortcut-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
   .shortcut-groups section:nth-child(3){grid-column:2;grid-row:1}
@@ -359,6 +361,7 @@ body[data-game=lobby]{
   .choice-label{padding-inline:10px}
 }
 
+body[data-game=blackjack] #app{order:1}
 .layout{
   --tools:clamp(68px,10.2dvh,100px);--buttons:clamp(62px,8dvh,82px);--under:clamp(56px,8.3dvh,80px);
   --gap:clamp(14px,2.6dvh,26px);--spare:clamp(8px,2.4dvh,32px);
@@ -366,7 +369,12 @@ body[data-game=lobby]{
   max-width:1056px;margin:auto
 }
 .layout.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;max-width:1340px}
-.game{min-width:0;container-type:inline-size}
+/* The table comes first in Tab order, below the toolbar on screen. */
+.layout.side .reference{grid-area:1 / 1}
+.game{min-width:0;container-type:inline-size;display:flex;flex-direction:column}
+.game>.toolbar{order:-3}
+.game>.felt{order:-2}
+.game>.card-drill,.drill-prompt{order:-1}
 .toolbar,.metrics,.metrics>span,.below,.end,.result{display:flex;align-items:center}
 .toolbar{gap:24px;height:var(--tools);padding:0 2px}
 .pill{background:#1b2222;color:#f0f2ef;border:1px solid #ffffff1e;padding:0 15px;min-height:42px;font-size:14px;gap:10px}
@@ -389,9 +397,6 @@ body[data-game=lobby]{
 .shoe-level .shoe-art{display:none;width:46px;height:34px}
 .shoe-picture{margin:10px auto 14px;padding:12px;border-radius:14px;background:radial-gradient(ellipse at 50% 10%,#157252,#08332a);box-shadow:inset 0 1px 0 #ffffff28}
 .shoe-picture .shoe-art{height:clamp(174px,29dvh,265px);width:100%;filter:drop-shadow(0 7px 5px #001c17a8)}
-.shoe-picture.compact{margin-bottom:0}
-.shoe-picture.compact .shoe-art{height:clamp(88px,17dvh,152px)}
-.shoe-picture.compact+p{text-align:center}
 .cut-choice{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .cut-choice select{font:600 16px DM,sans-serif;border:1px solid #ffffff26;color:var(--gold);background:#232e2d;min-height:44px;border-radius:10px;padding:0 10px;cursor:pointer}
 .shoe-picture.preview{display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px 0 8px}
@@ -399,7 +404,6 @@ body[data-game=lobby]{
 .preview output{font-size:13px;color:#d5e9de}
 .preview output b{color:#ffe1a6}
 #shoe-form .fine{margin:6px 0 0}
-dialog[data-kind=quiz] details{text-align:center}
 
 /* The playing surface and both card fans scale with the space available. */
 .felt{--w:min(calc(var(--height) * .211 - 7px), 20cqw)}
@@ -415,7 +419,7 @@ button.deck:active:not(:disabled){transform:rotate(13deg) scale(.97)}
 .felt:has(:where(.multiple,.player .slot:nth-child(3))) .wager{bottom:auto;top:16%}
 .print{position:absolute;width:min(101%,calc(var(--height)*1.86));left:50%;top:50%;transform:translate(-50%,-41%);color:#f4d78c;opacity:.49;z-index:-1}
 .pays{position:absolute;left:50%;top:53.3%;transform:translate(-50%, -50%);height:36px;gap:4px;text-transform:uppercase;letter-spacing:.24em;font-size:clamp(9px,1.06cqw,12px);color:#ffeaabbd}
-.pays .icon{width:1.25em;height:1.25em}
+.pays .icon{width:1.45em;height:1.45em}
 .pays:active:not(:disabled){transform:translate(-50%,-50%)}
 
 .tag{position:absolute;left:4%;top:7%;display:flex;gap:5px;align-items:center;padding:5px 11px;background:#00281d8f;color:#ffe2a3}
@@ -426,19 +430,35 @@ button.deck:active:not(:disabled){transform:rotate(13deg) scale(.97)}
 .player{display:flex;align-items:center;position:relative}
 .hand-label{font-size:clamp(12px,1.28cqw,14px);font-weight:700;text-transform:uppercase;letter-spacing:.16em;display:flex;align-items:center;justify-content:center;gap:12px;color:#f4f5e9;line-height:1;height:26px}
 .hand-label b{background:#03291ed9;color:#fff3cf;border:1px solid #ffe0a455;font-weight:700;font-size:15px;letter-spacing:.01em;text-transform:none;padding:5px 10px;border-radius:9px;min-width:31px;text-align:center}
-.peek{border-radius:8px}
+.peek{display:inline-flex;align-items:center;pointer-events:none}
 /* Keep each label anchored. A wide value such as Soft 18 expands to the right. */
 .house .peek,.players:not(.multiple) .peek{width:2.3em;flex:none;justify-content:flex-start}
 .house .with-chance .peek{width:clamp(2.3em,216px - 44cqw,5em);gap:6px}
 .bust-chance{font-size:clamp(11px,1.18cqw,14px);font-weight:650;letter-spacing:0;color:#ffe5ae;text-transform:none;white-space:nowrap;z-index:3}
 .peek>*{flex:none}
-.peek::after{content:"";position:absolute;inset:0;z-index:1}
-.house .peek::after{width:min(100%,calc(var(--w)*3.2));margin:auto}
+/* One native button covers each hand. Its visible focus belongs around
+   the cards, including the compact rows used for multiple splits. */
+.felt{--table-focus:var(--gold)}
+/* Reserve gold for the single card being counted. */
+.felt:has(.count-target){--table-focus:var(--blue)}
+.felt button:focus-visible{outline-color:var(--table-focus)}
+.hand-control{position:absolute;inset:0;z-index:1}
+.house .hand-control{width:min(100%,calc(var(--w)*3.2));margin:auto;touch-action:none;cursor:grab}
+.hand-control:focus-visible,.shoe-sample .house:focus-visible{outline:none}
+:is(.house,.player):has(.hand-control:focus-visible) .fan,.shoe-sample .house:focus-visible .fan{
+  outline:2px solid var(--table-focus);outline-offset:clamp(5px,calc(var(--w)*.08),14px);border-radius:10px
+}
+.player:has(.hand-control:focus-visible) .mini-fan{outline:2px solid var(--table-focus);outline-offset:3px;border-radius:5px}
+.multiple:has(.turn) .player:has(.hand-control:focus-visible){opacity:1}
+.wager:focus-visible{outline:none}
+.wager:focus-visible .chips{outline:2px solid var(--table-focus);outline-offset:4px;border-radius:10px}
+.deck:not(.shoe-stack):focus-visible{outline:none}
+.deck:not(.shoe-stack):focus-visible::after{outline:2px solid var(--table-focus);border-radius:10px}
 /* During the dealer turn the cards advance play. The label still checks the total. */
 .dealer-turn{cursor:pointer;touch-action:manipulation}
 .dealer-turn .house .hand-label{position:relative}
-.dealer-turn .house .peek::after{inset:-9px -6px;width:auto}
-.peek:active:not(:disabled){transform:none}
+.dealer-turn .house .hand-control{inset:-9px -6px;width:auto}
+.hand-control:active:not(:disabled){transform:none}
 .peek-icon{display:grid;place-items:center;background:#03291ed9;border:1px solid #ffe0a455;color:#ffe19f;border-radius:8px;width:2.3em;height:1.75em;font-size:inherit}
 .peek-icon .icon{width:1.45em;height:1.45em}
 .multiple{--w:min(calc(var(--height) * .188), 13.5cqw)}
@@ -552,10 +572,79 @@ legend{margin-bottom:12px}
 .deck-choices input:focus-visible+span{outline:2px solid #fff}
 .deck-choices span,.stepper button{background:#ffffff0b;border-radius:10px;height:46px;display:grid;place-items:center;font-weight:700}
 .deck-choices input:checked+span{background:var(--gold);color:var(--bg)}
-.stepper{margin:15px 0}
-.stepper label{margin-right:auto}
-.stepper input[type=text]{width:62px;text-align:center;font-size:19px;padding:0}
-.stepper button{width:44px}
+dialog[data-kind=quiz] .dialog-panel{width:min(578px,100% - 24px);padding:14px 22px 20px}
+.quiz-shoe{margin:8px 0 14px;text-align:center}
+.shoe-picture.compact{margin:0;padding:8px}
+.shoe-picture.compact .shoe-art{height:clamp(80px,17dvh,152px)}
+.quiz-shoe p,.quiz-shoe summary{font-size:14px;margin:8px 0 0;padding:0}
+#count-form{container-type:inline-size;--pick:44px;--step:44px;--space:14px}
+.count-entry+.count-entry{border-top:1px solid var(--line);padding-top:var(--space);margin-top:var(--space)}
+.stepper{margin:0 0 8px}
+.stepper label{margin-right:auto;font-weight:650;font-size:16px}
+.stepper input[type=text]{width:62px;height:var(--step);text-align:center;font-size:19px;padding:0}
+.stepper button{width:44px;height:var(--step)}
+.count-picks{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.count-picks button{background:#ffffff0c;border:1px solid var(--line);border-radius:9px;font-weight:700;min-height:var(--pick)}
+.count-picks button[aria-pressed=true]{background:var(--gold);border-color:transparent;color:#271d0f}
+.count-picks button:focus-visible{outline-offset:0;outline-color:var(--ink)}
+#count-form .fine{margin:var(--space) 0 0;line-height:1.35}
+#count-form .primary{margin-top:var(--space);min-height:46px}
+/* On phones, pair opposite signs in each column and share a tall zero. */
+@container(max-width:430px){
+  .count-picks{grid-template-columns:repeat(6,1fr)}
+  .count-picks [data-count="0"]{grid-area:1 / 1 / 3 / 2}
+  .count-picks [data-count="-1"]{order:-5}
+  .count-picks [data-count="-2"]{order:-4}
+  .count-picks [data-count="-3"]{order:-3}
+  .count-picks [data-count="-4"]{order:-2}
+  .count-picks [data-count="-5"]{order:-1}
+}
+@container(max-width:304px){
+  .stepper{gap:4px}
+  .stepper label{font-size:14px}
+  .stepper input[type=text]{width:49px}
+}
+@media(max-height:720px),(max-width:500px){
+  dialog[data-kind=quiz] .dialog-panel{padding:9px 14px 14px}
+  .quiz-shoe{margin:6px 0 10px}
+  .quiz-shoe p,.quiz-shoe summary{margin-top:5px}
+  #count-form{--space:10px}
+}
+@media(max-height:640px),(max-width:500px) and (max-height:784px){
+  .shoe-picture.compact .shoe-art{height:clamp(56px,calc(var(--vh) - 449px),104px)}
+  .shoe-picture.compact{padding:4px}
+  #count-form{--space:7px;--pick:36px;--step:38px}
+  .stepper{margin-bottom:5px}
+  #count-form .fine{font-size:12px}
+  #count-form .primary{min-height:41px}
+}
+@media(max-height:640px) and (orientation:portrait),(max-width:500px) and (max-height:784px) and (orientation:portrait){
+  dialog[data-kind=quiz] .dialog-panel{max-height:calc(100% - 12px);padding-block:4px 10px}
+  .quiz-shoe{display:flex;gap:12px;align-items:center;margin:2px 0 6px}
+  .quiz-shoe>*{flex:1;min-width:0}
+  .quiz-shoe p,.quiz-shoe summary{margin:0}
+  .quiz-shoe p{font-size:13px;text-wrap:balance}
+  .quiz-shoe:has(details[open]) summary{font-size:12px}
+  .shoe-picture.compact .shoe-art{height:clamp(48px,calc(var(--vh) - 443px),102px)}
+  #count-form{--pick:clamp(36px,calc(var(--vh)*.1 - 13px),44px);--step:var(--pick)}
+}
+@media(max-height:499px) and (orientation:landscape){
+  dialog[data-kind=quiz] .dialog-panel{
+    width:min(812px,100% - 14px);max-height:calc(100% - 10px);padding:3px 13px 12px;
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.7fr);gap:4px 14px
+  }
+  dialog[data-kind=quiz] .dialog-head{grid-column:1/-1}
+  .quiz-shoe{margin:0;display:flex;flex-direction:column;justify-content:center}
+  .quiz-shoe p,.quiz-shoe summary{font-size:12px}
+  .shoe-picture.compact .shoe-art{height:clamp(80px,36dvh,160px)}
+  .count-picks{grid-template-columns:repeat(11,1fr);gap:3px}
+  .count-picks button[data-count]{order:0;grid-area:auto;font-size:14px}
+}
+@media(max-height:360px) and (orientation:landscape){
+  #count-form{--space:4px;--pick:32px;--step:33px}
+  #count-form .primary{min-height:36px}
+  .stepper label{font-size:14px}
+}
 .pay-example{padding:10px 16px;background:#0002}
 .pay-example div{display:flex;justify-content:space-between;padding:6px 0}
 .pay-example div:nth-child(3){border-top:1px solid var(--line);padding-top:10px}
@@ -844,7 +933,7 @@ form+details,form+p+details{margin-top:16px}
     .game .felt:not(:has(.multiple,.slot:nth-child(3))) .deck.shoe-stack{
       display:flex
     }
-    .toolbar:not(:has(+ .felt .multiple,+ .felt .slot:nth-child(3))) .shoe-level .shoe-art{display:none}
+    .game:not(:has(.felt .multiple,.felt .slot:nth-child(3))) .toolbar .shoe-level .shoe-art{display:none}
   }
 }
 
@@ -864,14 +953,15 @@ form+details,form+p+details{margin-top:16px}
 .drill-prompt [role=status]{display:flex;gap:inherit;align-items:center}
 .drill-prompt{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:10px;line-height:1.22;font-size:15px;padding-left:5px}
 .drill-prompt small{font-size:13px;white-space:nowrap;font-weight:650;margin-top:3px}
-.drill-prompt .i-help{display:inline-block;vertical-align:-.12em;width:1em;height:1em}
+.drill-prompt .i-help{display:inline-block;vertical-align:-.22em;width:1.25em;height:1.25em}
 /* Keep the rank visible and the fan in deal order, even when the next
    card overlaps the right edge of the one being counted. */
-.count-target{--marker:#ffcf65;--ring:clamp(2px,.46cqw,4px)}
+.count-target{--marker:#ffcf65;--ring:clamp(3px,.68cqw,5px)}
 .count-target.retry{--marker:#ff756a}
 .count-target>.card,.mini-card.count-target{
   outline:var(--ring) solid var(--marker);outline-offset:1px;
-  box-shadow:0 0 0 1px #342509,0 0 0 calc(var(--ring) + 2px) #30230cac,0 3px 16px #00120e70
+  box-shadow:0 0 0 1px #342509,0 0 0 calc(var(--ring) + 1px) var(--marker),
+    0 0 0 calc(var(--ring) + 2px) #30230cac,0 3px 16px #00120e70
 }
 .count-target:before{
   content:"";position:absolute;left:17%;bottom:calc(100% + var(--ring) + 4px);pointer-events:none;
@@ -879,7 +969,7 @@ form+details,form+p+details{margin-top:16px}
   clip-path:polygon(0 0,100% 0,50% 100%);background:var(--marker)
 }
 @container(max-width:500px){
-  .slot.count-target:before{width:9px;height:4px;bottom:calc(100% + 3px)}
+  .slot.count-target:before{width:12px;height:6px;bottom:calc(100% + 5px)}
 }
 .mini-card.count-target{position:relative;--ring:2px;outline-offset:0}
 .mini-card.count-target:before{left:50%;width:9px;bottom:calc(100% + 2px)}
@@ -915,6 +1005,7 @@ dialog[data-kind=shoe-editor] .dialog-panel{
 .shoe-sample .house{top:0;height:100%;gap:7px}
 .shoe-sample .hand-label{font-size:11px;height:16px}
 .shoe-sample small{font-size:13px;text-align:center}
+#link-card-sizes{display:flex;align-items:center;justify-content:space-between;flex:none;min-height:44px;font-size:14px;border-top:1px solid var(--line)}
 .shoe-angles label{display:block;font-size:14px;font-weight:650}
 .shoe-angles output{color:var(--gold)}
 .shoe-angles input{display:block;width:100%;height:42px;cursor:pointer;accent-color:var(--gold);margin:0}
