@@ -1,5 +1,5 @@
 const prefix = '21trainer:' + self.registration.scope + ':'
-const version = 'f60ea312236957dc'
+const version = '10d387198d6221b8'
 const current = prefix + version
 const files = ["./app.css","./app.js","./dm-sans.woff2","./felt.png","./font-license.txt","./icon-180.png","./icon-192.png","./icon-512.png","./icon.svg","./index.html","./manifest.webmanifest"]
 
