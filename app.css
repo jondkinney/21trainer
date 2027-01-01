@@ -1418,6 +1418,7 @@ form+details,form+p+details{margin-top:16px}
 [data-spot=pass]{letter-spacing:.2em;color:#ffdd8e}
 .hardways{grid-template-columns:1.2fr repeat(4,1fr);grid-template-rows:1fr}
 .hardways .bet-area{flex-direction:column;gap:2px}
+.hardways .bet-area:not(:has(.casino-chip)){justify-content:space-evenly;gap:0}
 .hardways .printed-pair{--pips:min(29cqw,35cqh,26px)}
 .hard-label{background:none;display:flex;align-items:center;gap:.25em;color:#ffe49d;font-size:clamp(9px,min(16cqw,30cqh),16px)}
 .hard-label b{font-size:1.32em;line-height:1;color:inherit;letter-spacing:0}
@@ -1731,6 +1732,7 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
 .printed-pair.amber .printed-die{background:#ffd772;color:#094331;box-shadow:0 0 0 1px #ffe6a6,inset 0 0 0 1px #99631f66}
 .printed-die i{background:currentColor;border-radius:50%}
 .printed-hard{display:grid;grid-template-columns:repeat(4,1fr);height:calc(1.27 * var(--block));background:#07352933}
+.printed-hard button:not(:has(.casino-chip)){justify-content:space-evenly;gap:0}
 .printed-band{
   display:flex;width:100%;flex-direction:row;gap:6%;min-height:var(--block);background:#071d1cba;
   font:bold 1.35em Georgia,serif;letter-spacing:.105em
