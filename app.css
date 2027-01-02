@@ -122,6 +122,7 @@ dialog[data-motion=returning]::before,dialog[data-motion=leaving]::before{transi
 dialog[data-motion] .dialog-panel{will-change:transform}
 body:has(dialog[open]){overflow:hidden}
 dialog h2{font-size:22px}
+#dialog-title[tabindex="-1"]:focus{outline:none}
 .fine{font-size:13px;display:flex;align-items:center;gap:7px}
 .setting{padding:16px 0;width:100%;white-space:normal;text-align:left;font-size:16px}
 .setting small{margin-top:4px}
@@ -1365,7 +1366,6 @@ form+details,form+p+details{margin-top:16px}
 .craps-board button{gap:4px}
 .craps-board .number-face,.craps-board .number-money{pointer-events:none}
 .bet-area{position:relative;letter-spacing:.045em;text-transform:inherit;font-weight:700;container:bet / size}
-.bet-area:focus-visible{z-index:1}
 .bet-area+.bet-area,.hardways button+button,.center-bets button+button{border-left:1.5px solid var(--paint)}
 .bet-area:active:not(:disabled){transform:none;background-color:#fff6bb36}
 @media(hover:hover){.bet-area:hover{background-color:#fff6bb17}}
@@ -1451,10 +1451,24 @@ form+details,form+p+details{margin-top:16px}
 .hard-mode span{color:#f6e8c9;font-size:min(2.84cqw,13px)}
 .hard-mode b{border-radius:30px;padding:2px 7px;font-size:.82em;background:#0a2723;color:#eadfc3;text-transform:uppercase}
 .hard-mode[aria-checked=true] b{color:#123831;background:var(--mint)}
-.resting .casino-chip{opacity:.66}
+/* Dim a resting stack without letting the cloth show through its value. */
+.resting .casino-chip{filter:brightness(.76) saturate(.75)}
 /* A peek is purely visual. Leave the wager, button and point puck in place. */
 [data-peek] :is(.casino-chip,em){transition:translate .18s ease-out,opacity .14s;pointer-events:none}
 [data-peeking] :is(.casino-chip,em){translate:90% -15%;opacity:0}
+[data-peek]:not([data-peeking]) .casino-chip{
+  pointer-events:auto;touch-action:none;cursor:grab;z-index:3;-webkit-touch-callout:none
+}
+[data-peek] .casino-chip b{pointer-events:none}
+/* Keep chips in the same stacking context across the felt. Filtering or
+   scaling the parent would put its entire stack behind the Horn circle. */
+button[data-peek]:is(:hover,:active):not(:disabled){transform:none;filter:none}
+@media(hover:hover){
+  :is([data-spot],[data-bonus]):has(.casino-chip:hover){outline:2px solid var(--gold);outline-offset:-2px}
+}
+button[data-peek]:has([data-dragging]){box-shadow:inset 0 0 0 2px var(--gold);background-color:#fff6bb1c}
+[data-peek]:not([data-peeking]) .casino-chip[data-dragging]{z-index:6;cursor:grabbing;box-shadow:0 2px #0007,0 6px 12px #001a15bf,0 0 0 2px var(--gold)}
+:is(.craps-board,.printed-lines,.spread-print,.spread-bonuses>div):has(.casino-chip[data-moved]){overflow:visible}
 .center-bets{grid-template-columns:.95fr 1.15fr 1.9fr .8fr;background:linear-gradient(#17362d88,#051b18a8)}
 .center-bets button{container:panel / size}
 .center-bets em{font:750 min(16cqw,13px) DM,sans-serif;color:#162828;background:var(--gold);padding:1px 4px;border-radius:12px}
@@ -1464,7 +1478,7 @@ form+details,form+p+details{margin-top:16px}
 .line-bet.dontPass{background-color:#001b183d}
 .line-bet.dontPass .bet-area{background:transparent}
 .moving-chip,.moving-puck{position:absolute;z-index:3;pointer-events:none}
-.moving-puck{z-index:4;display:grid;transform-style:preserve-3d}
+.moving-puck{z-index:2;display:grid;transform-style:preserve-3d}
 .moving-puck .puck{grid-area:1/1;backface-visibility:hidden}
 .moving-puck .puck:last-child{transform:rotateY(180deg)}
 .moving-chip .casino-chip{--diameter:var(--slide-size)}
@@ -1474,8 +1488,6 @@ form+details,form+p+details{margin-top:16px}
   position:absolute;left:3%;top:calc(33% - var(--diameter)/2);
   --diameter:min(46cqh,clamp(24px,24cqw,39px))
 }
-/* Dim an off bet without letting the pips show through its value. */
-.hardways .resting:not([data-peeking]) .casino-chip{opacity:1;filter:brightness(.76) saturate(.75)}
 @container bet (max-height:47px){
   .hardways .printed-pair{display:none}
   .hardways .casino-chip{top:calc(50% - var(--diameter)/2);--diameter:min(38cqw,70cqh,28px)}
@@ -1689,6 +1701,30 @@ dialog[data-kind=craps] .dialog-panel{width:min(490px,100% - 22px)}
 }
 [data-game=craps] dialog .setting>span:has(.icon){display:flex;align-items:center;gap:6px}
 
+/* Keep right-click actions next to the stack, even inside Center bets. */
+.bet-menu-layer{
+  --edge-l:calc(var(--safe-l) + 8px);--edge-r:calc(var(--safe-r) + 8px);
+  --edge-t:calc(var(--safe-t) + 8px);--edge-b:calc(var(--safe-b) + 8px);
+  position:fixed;inset:0;z-index:9
+}
+.bet-menu{
+  position:absolute;width:min(228px,100% - var(--edge-l) - var(--edge-r));
+  max-height:calc(100% - var(--edge-t) - var(--edge-b));overflow:auto;
+  background:var(--panel);color:var(--ink);border:1px solid #ffffff24;
+  padding:5px;border-radius:14px;box-shadow:0 12px 40px #0008
+}
+.bet-menu>div{
+  display:flex;align-items:center;justify-content:space-between;padding:5px 10px 10px;
+  border-bottom:1px solid var(--line);margin-bottom:4px;font-size:16px;font-weight:750;color:var(--gold)
+}
+.bet-menu .casino-chip{--diameter:34px;font-size:calc(30px / var(--digits))}
+.bet-menu button{
+  width:100%;padding:0 10px;min-height:36px;justify-content:start;border-radius:9px;
+  font:600 14px DM,sans-serif;background:none;box-shadow:none;color:inherit;--focus-gap:-2px
+}
+.bet-menu button[data-amount="0"]{color:var(--red)}
+.bet-menu button:hover,.bet-menu button:focus-visible{background:#ffffff12}
+
 /* Each betting area is part of the same printed cloth. The chip tray
    stays in reach when a short screen needs to scroll the layout. */
 dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
@@ -1739,8 +1775,7 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
 .center-print .horn-circle .casino-chip{
   --diameter:clamp(18px,4.9cqw,24px);position:absolute;right:-14%;top:-9%
 }
-@media(hover:hover){.print-spot:hover{background-color:#ffdf9024;filter:brightness(1.16)}}
-.print-spot:active{filter:brightness(1.32)}
+@media(hover:hover){.print-spot:hover{box-shadow:inset 0 0 0 100vmax #ffdf9015}}
 .printed-pair{display:inline-flex;align-items:center;gap:clamp(3px,.95cqw,6px)}
 .printed-die{
   background:#b92131;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);border-radius:17%;color:#fff3dc;
@@ -1794,6 +1829,7 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
 }
 .printed-band small{font-size:.78em;color:var(--gold)}
 .printed-band i{color:#fd655a;font:bold italic 1.3em/1 var(--figures);-webkit-text-stroke:.6px #ffad8b}
+.sevens>b{display:inline-flex;align-items:center;gap:.6em;white-space:nowrap}
 .printed-band span:not(.casino-chip){font-family:var(--figures);text-box:trim-both cap alphabetic}
 .craps-strip{background:#641c29;color:#ffefd2}
 .craps-strip span{font-size:.82em;letter-spacing:0}
@@ -1808,24 +1844,30 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
   border:3px double #ffe6a1;background:#10342d;border-radius:50%;gap:1px;font:bold 1.05em Georgia,serif;
   box-shadow:0 0 0 2px #0d563d;letter-spacing:.03em;color:var(--gold);--focus-radius:100%
 }
-.ce-row{display:grid;grid-template-columns:.78fr 1fr 1fr;min-height:calc(1.15 * var(--block))}
+.ce-row{
+  display:grid;grid-template-columns:1fr 1.08fr 1fr;min-height:calc(1.15 * var(--block));
+  background:linear-gradient(90deg,#031f1c60,#03302a99 50%,#031f1c60)
+}
+.ce-row .print-spot{border-left:0;text-transform:none;letter-spacing:.01em;gap:2px}
 .ce-row .ce-mark{flex-direction:row;gap:0}
+.ce-mark:not(:focus-visible,:has(.casino-chip)):before,
+.ce-mark:not(:focus-visible,:has(.casino-chip)):after{content:"";flex:1;height:3px;border-block:1px solid #efd38f9c;margin:0 .54em}
 .ce-mark i,[data-center=props] .bet-print i{
   background:#9c2a32;border:1px solid #ffdf9c;box-shadow:0 0 0 1.5px #0d4635,0 0 0 2.5px #f0d995;
   display:grid;place-items:center;border-radius:50%;width:clamp(22px,8cqw,37px);aspect-ratio:1;font:bold 1.34em Georgia,serif
 }
 .ce-mark i+i,[data-center=props] .bet-print i+i{margin-left:-.045em;background:#123e32}
-.ce-mark .casino-chip{margin-left:5px}
-.ce-row button{text-transform:none;letter-spacing:.01em;gap:2px}
-.ce-row b{font-size:1.15em}
+.center-print .ce-row .ce-mark .casino-chip{position:absolute;inset:0;margin:auto}
+.ce-mark:has(.casino-chip) i+i{margin-left:clamp(23px,7cqw,39px)}
+.ce-row button>b{font-size:1.13em;color:var(--gold)}
 .high-row{display:grid;grid-template-columns:1.32fr repeat(4,1fr);min-height:var(--block);background:#072f2780}
 .high-row>span{color:var(--gold);display:grid;place-items:center;font-size:.9em}
 .high-row button{border-left:var(--rule);flex-direction:row;gap:3px}
-.high-row b{font:bold 1.5em/1 var(--figures)}
+.high-row button>b{font:bold 1.5em/1 var(--figures)}
 .printed-combos{display:grid;grid-template-columns:1fr 1.3fr 1fr;grid-auto-rows:calc(var(--block) * 1.05)}
 .printed-combos button:nth-child(n+4){border-top:var(--rule)}
 .printed-combos button:nth-child(4){border-left:0}
-.printed-combos b{letter-spacing:.03em}
+.printed-combos button>b{letter-spacing:.03em}
 .printed-combos button:nth-child(3n+2){background:#002a2052;color:var(--gold)}
 .hop-line,.hop-pay{display:flex;align-items:stretch;min-height:var(--block)}
 .hop-line .hop-pair{flex:1;border-left:var(--rule);flex-direction:row}
@@ -1833,7 +1875,7 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
 .single-hops>b{width:15%}
 .single-hops>b:nth-child(3){border-left:var(--rule)}
 .hop-total small{color:var(--gold);text-transform:uppercase;font-size:.8em}
-.hop-total b,.hop-line>b{font:bold 1.45em/1 var(--figures)}
+.hop-total>b,.hop-line>b{font:bold 1.45em/1 var(--figures)}
 .hop-pay{background:#092e27;justify-content:space-evenly;align-items:center;min-height:34px}
 .hop-pay span+span{color:#ffda82}
 .hops-print .printed-band{font-size:1.08em;gap:1em}
@@ -1852,7 +1894,7 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
   flex:1;display:grid;place-items:center;aspect-ratio:1;border:var(--rule);border-radius:50%;background:#082c2580;
   font:bold 1.65em/1 var(--figures);box-shadow:inset 0 0 0 3px #0b4935,inset 0 0 0 4px #ebe3b456;color:var(--paper)
 }
-.targets i span,.printed-band i,.high-row b,.hop-total b,.hop-line>b span{
+.targets i span,.printed-band i,.high-row button>b,.hop-total>b,.hop-line>b span{
   font-variant-numeric:lining-nums tabular-nums;letter-spacing:0;text-box:trim-both cap alphabetic
 }
 .targets .covered{
@@ -1994,7 +2036,7 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
   }
   [data-bonus]{position:relative;display:grid;grid-template-rows:auto var(--stake-size);justify-items:center;gap:min(5cqh,4px)}
   [data-bonus]+[data-bonus]::before{content:'·';position:absolute;left:0;translate:-50% 0}
-  .bonus-stakes .casino-chip{--diameter:var(--stake-size);font-size:calc(var(--diameter)*.9 / var(--digits))}
+  .bonus-stakes .casino-chip{pointer-events:auto;--diameter:var(--stake-size);font-size:calc(var(--diameter)*.9 / var(--digits))}
   [data-peeking] [data-bonus]>span:first-child,[data-peeking] [data-bonus]::before{visibility:hidden}
 }
 @container panel (min-width:170px) and (max-height:35px){
@@ -2026,6 +2068,164 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
   .center-bets em{font-size:9px}
 }
 
+/* On a wide table the two center layouts and the bonus strip share the
+   main cloth. The same buttons also work in the compact table's sheets. */
+.craps-table.expanded{
+  max-width:min(1940px,calc(2.1 * var(--vh) - 210px));
+  --history:clamp(40px,5dvh,56px)
+}
+body:has(.craps-table.expanded) .bar{max-width:min(2012px,calc(2.1 * var(--vh) - 138px))}
+.expanded .craps-play{height:min(1120px,calc(var(--vh) - var(--header) - var(--rack) - var(--history) - var(--gutter) - 2px))}
+.expanded .craps-felt{
+  display:grid;grid-template-columns:minmax(0,1.82fr) minmax(0,1.06fr) minmax(0,.91fr);
+  grid-template-rows:clamp(112px,20%,202px) minmax(0,1fr);gap:clamp(8px,1cqw,18px);
+  padding:clamp(22px,1.8cqw,34px);--inset:10px
+}
+.expanded .board-frame{grid-area:2/1}
+.expanded .dice-lane{padding:0 3%}
+.expanded .open-throw{--size:min(5.4cqw,9cqh,104px)}
+.expanded .craps-board{grid-template-columns:1fr;grid-template-rows:1.3fr 1fr 1.26fr .76fr 1fr}
+.expanded .center-print{
+  padding:0;--block:0px;--rule:1.5px solid var(--paint);
+  --print-size:clamp(11px,1.08cqw,17px);--pips:clamp(16px,1.66cqw,31px);
+  display:grid;min-width:0;min-height:0
+}
+.spread-bonuses{grid-column:2/4;grid-template-columns:3fr 1.2fr;gap:1.8%}
+.spread-bonuses>div,.spread-print{
+  grid-template-rows:auto minmax(0,1fr);display:grid;min-width:0;border:var(--rule);border-radius:11px;overflow:hidden
+}
+.spread-title{
+  gap:.5em;height:clamp(29px,5.5cqh,45px);background:#032721a3;border-bottom:var(--rule);color:var(--gold);
+  font-size:clamp(12px,1.05cqw,16px);font-weight:750;letter-spacing:.025em;--focus-gap:-4px
+}
+.spread-title .icon{width:1em;transform:rotate(-45deg)}
+.spread-title:hover{background:#061f1bd9}
+.spread-bonuses>div{grid-template-rows:auto minmax(0,.9fr) minmax(0,1fr)}
+.spread-bonuses>div>:last-child{border-top:var(--rule)}
+.spread-sides{display:grid;grid-template-columns:1fr 1.12fr 1fr}
+.expanded .spread-bonuses .targets{margin:0;gap:3px;padding:0 4%;background:#03272144}
+.spread-bonuses .targets i{
+  max-width:min(3cqw,5.3cqh,48px);font-size:clamp(11px,1.04cqw,17px);box-shadow:none;border-width:1px
+}
+.spread-bonuses>div:first-child .targets i:nth-child(5){margin-right:1cqw}
+.spread-bonuses .targets .covered{box-shadow:0 2px #98754a}
+.spread-bonuses .print-spot{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;place-content:center;justify-items:center;gap:3px 0
+}
+.spread-bonuses .print-spot>b{display:flex;align-items:center;gap:.38em}
+.spread-bonuses .print-spot>small{grid-column:1}
+.spread-bonuses .printed-flame{height:1.35em}
+.spread-bonuses [data-spot=all]{background:linear-gradient(#9f2d31,#761f26);color:#fff5cb}
+.spread-print .printed-lines{border:0;border-radius:0;display:grid;min-height:0}
+.spread-print .props-print{grid-template-rows:1.27fr 1fr 2.1fr 1fr .89fr 2.04fr}
+.spread-print .hard-mode{gap:4px;font-size:var(--print-size)}
+.spread-print .hard-mode span{font-size:.86em}
+.spread-print .hardways .casino-chip b{color:var(--color)}
+.spread-any{display:grid;grid-template-columns:1fr 1fr}
+.spread-any .printed-band{
+  display:grid;grid-template-columns:auto auto auto;align-content:center;gap:3px .45em;
+  font-size:1.08em;letter-spacing:.065em
+}
+.spread-any .sevens{grid-template-columns:auto}
+.spread-any .sevens>b{gap:.37em}
+.spread-any .craps-strip>b{grid-column:1/-1}
+.spread-any .craps-strip{grid-template-columns:auto auto}
+.spread-print .horn-print{grid-template-rows:1fr 1fr}
+.spread-print .horn-circle{width:22%;font-size:1em}
+.spread-print .high-row>span{text-align:center}
+.spread-print .ce-mark i{width:clamp(20px,2.3cqw,34px)}
+.spread-print .ce-mark:has(.casino-chip) i+i{margin-left:clamp(28px,min(3.3cqw,5.7cqh),52px)}
+.spread-print .printed-combos{grid-auto-rows:1fr}
+.spread-print .hops-print{--block:0px;grid-template-rows:.68fr repeat(10,minmax(0,1fr))}
+.spread-print .hop-pay{min-height:0;font-size:.92em}
+.spread-print .hop-total{gap:.25em}
+.spread-print .hop-pair{gap:0}
+.spread-print .printed-pair{gap:3px}
+.expanded .center-print small{font-size:clamp(10px,.95cqw,15px)}
+.expanded .center-print .print-spot .casino-chip{--diameter:clamp(25px,min(3cqw,5.3cqh),48px)}
+.expanded .spread-print :where(.print-spot) .casino-chip{position:absolute;top:6%;right:4%}
+.spread-bonuses .casino-chip{grid-area:1/2/3/3;margin-right:.5cqw}
+.expanded .horn-print .straight{gap:.6em}
+.expanded .horn-print .straight:nth-child(odd) .casino-chip{right:auto;left:4%}
+.expanded .center-print .printed-combos button:has(.casino-chip){display:flex;font-size:inherit}
+.expanded .spread-any .printed-band:has(.casino-chip){
+  grid-template-columns:auto;gap:3px;letter-spacing:.04em;padding-right:clamp(28px,3.1cqw,52px)
+}
+.spread-any .printed-band:has(.casino-chip) span:not(.casino-chip){display:none}
+.spread-any .sevens:has(.casino-chip)>b{font-size:.88em;gap:.24em;letter-spacing:.01em}
+.expanded .spread-any .printed-band .casino-chip{top:calc(50% - var(--diameter)/2);right:3%}
+.expanded .center-print .horn-circle:has(.casino-chip){padding:0}
+
+/* Keep navigation and the close control in reach while reading. */
+dialog[data-kind=table-guide] .dialog-panel{
+  width:min(100% - 22px,clamp(920px,80%,1450px));height:min(91%,1120px);
+  display:grid;grid-template-columns:clamp(206px,19%,266px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+  padding:0;overflow:hidden;--pad:clamp(16px,2vw,32px)
+}
+[data-kind=table-guide] .dialog-head{grid-column:1/-1;padding:12px var(--pad);border-bottom:1px solid var(--line)}
+.guide-picker{display:none}
+.guide-index,.guide-text{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#53615e transparent}
+.guide-index{padding:var(--pad) 12px;background:#101716;border-right:1px solid var(--line)}
+.guide-index small{font-size:11px;letter-spacing:.15em;text-transform:uppercase;font-weight:750;margin:0 14px 10px}
+.guide-index button{
+  width:100%;justify-content:start;padding:0 12px;gap:11px;color:var(--muted);min-height:clamp(43px,5.2vh,55px);
+  border-radius:10px;font-size:clamp(14px,1.05vw,16px);font-weight:600
+}
+.guide-index .icon{width:19px;height:19px}
+.guide-index button:hover{color:var(--ink);background:#ffffff08}
+.guide-index button[aria-current]{color:var(--gold);background:#f4cf8b16}
+.guide-text{position:relative;padding:0 var(--pad) var(--pad);container:guide/inline-size;--focus-gap:-3px}
+.guide-text section{padding:var(--pad) 0}
+.guide-text section+section{border-top:1px solid var(--line)}
+[data-game=craps] .guide-text section h3{
+  color:var(--gold);margin:0 0 14px;font-size:clamp(19px,2.3cqw,24px);outline:none;letter-spacing:-.03em
+}
+[data-game=craps] .guide-text section p,.guide-start li{
+  margin:10px 0 0;font-size:clamp(15px,1.65cqw,17px);line-height:1.55;color:#c1ccca;text-wrap:pretty
+}
+.guide-start ol{padding:0;list-style:none;margin:0;counter-reset:step}
+.guide-start li{position:relative;padding-left:34px}
+.guide-start li:first-child{margin:0}
+.guide-start li:before{
+  counter-increment:step;content:counter(step);position:absolute;left:0;top:.05em;
+  display:grid;place-items:center;width:23px;height:23px;background:#f4cf8b16;color:var(--gold);
+  font-weight:750;font-size:13px;border-radius:50%
+}
+.guide-example{
+  --height:auto;--radius:14px;--inset:6px;padding:18px;margin:16px auto;
+  display:grid;align-content:center;gap:9px;color:#fff1cb;max-width:420px;container-type:inline-size
+}
+.guide-example div,.guide-example div>span{display:flex;align-items:center;justify-content:center;gap:8px}
+.guide-example .rail+div{font-size:17px;font-weight:700}
+.guide-example .dice{--size:clamp(32px,16cqw,46px);gap:1px}
+.guide-example div:last-child{gap:0;border:1px solid #ffebae91;border-radius:7px}
+.guide-example div:last-child>span{padding:7px 0;flex:1;font:bold clamp(10px,5cqw,16px) var(--figures);text-transform:uppercase}
+.guide-example div:last-child>span:first-child{flex:1.3;border-right:1px solid #ffebae91}
+.guide-example .casino-chip{--diameter:clamp(24px,11cqw,36px)}
+.guide-text h4{margin:16px 0 -5px;font-size:17px}
+.guide-text table{width:100%;border-collapse:collapse;text-align:left;font-size:clamp(12px,3cqw,16px)}
+.guide-text :is(td,th){padding:9px min(1cqw,12px);border-bottom:1px solid var(--line)}
+.guide-text thead{color:var(--muted);background:#ffffff06}
+.guide-text .fill{margin:0}
+@container guide (min-width:640px){
+  .guide-start,.guide-columns{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
+  .guide-start{grid-template-columns:1.5fr 1fr;align-items:center;margin-bottom:16px}
+  .guide-example{margin:0;max-width:none}
+}
+@media(max-width:720px),(max-height:565px){
+  dialog[data-kind=table-guide] .dialog-panel{height:calc(100% - 16px);max-height:none;grid-template: auto auto minmax(0,1fr)/1fr}
+  [data-kind=table-guide] .dialog-head{padding-block:5px;border:0}
+  [data-kind=table-guide] .dialog-head h2{font-size:19px}
+  .guide-index{display:none}
+  .guide-picker{padding:0 var(--pad) 10px;display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;border-bottom:1px solid var(--line)}
+  .guide-picker select{flex:1;min-width:0;height:42px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font:650 16px DM,sans-serif;padding:0 8px;color:var(--gold)}
+}
+@media(min-width:600px) and (max-height:565px){
+  dialog[data-kind=table-guide] .dialog-panel{grid-template-rows:auto minmax(0,1fr)}
+  .guide-picker{grid-area:1/1;justify-self:end;align-self:center;margin-right:52px;border:0;padding-block:0}
+  [data-kind=table-guide] .dialog-head{grid-area:1/1;border-bottom:1px solid var(--line)}
+}
+
 dialog[data-kind=throw]{
   padding-inline:var(--safe-l) var(--safe-r);
   container:throw-window / size
@@ -2033,14 +2233,23 @@ dialog[data-kind=throw]{
 dialog[data-kind=throw] .dialog-panel{
   position:relative;
   width:min(100% - 12px,780px);padding:10px 12px 12px;
-  max-height:calc(100% - 12px);container-type:inline-size
+  max-height:calc(100% - 12px);container-type:inline-size;
+  animation:throw-in .19s ease-out
 }
+/* Fade both layers in place. The projection under the pointer must stay
+   fixed for the entire windup, starting with the very first frame. */
+dialog[data-kind=throw]::before{
+  animation:throw-in .19s ease-out;
+  backdrop-filter:none;-webkit-backdrop-filter:none;background:#040908e5
+}
+@keyframes throw-in{from{opacity:.12}}
 [data-kind=throw] [hidden],.throw-quick,.quick-title{display:none}
 [data-kind=throw] .dialog-head{margin-bottom:8px;gap:clamp(6px,3cqw,16px)}
 [data-kind=throw] .dialog-head h2{font-size:clamp(17px,5cqw,22px)}
 .throw-surface{position:relative;min-width:0;min-height:0}
 .throw-lane canvas{
   display:block;width:100%;height:min(134cqw,max(140px,100cqh - 210px));border-radius:12px;
+  contain:strict;will-change:transform;
   box-shadow:0 0 0 1px #fff2;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
   --focus-gap:-2px;--focus-radius:12px
 }
@@ -2303,7 +2512,24 @@ dialog[data-kind=throw] .dialog-panel{
 /* Set editor */
 .dice-setup,.set-pair,.set-actions,.set-faces,.set-die{display:grid;gap:7px;min-width:0}
 .dice-setup{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-#reset-set-view{height:38px;color:var(--gold);font-size:14px;margin-left:auto}
+#reset-set-view{height:38px;color:var(--gold);font-size:14px}
+.grip-layout{display:flex;gap:2px;margin-left:auto;padding:3px;background:var(--bg);border:1px solid var(--line);border-radius:11px}
+.grip-layout button{height:34px;padding:0 12px;border-radius:8px;font-size:14px;color:var(--muted);--focus-gap:0}
+.grip-layout button[aria-pressed=true]{background:var(--gold);color:#271d0f}
+.grip-layout i{display:flex;gap:2px}
+.grip-layout i:before,.grip-layout i:after{content:'';height:8px;width:8px;border-radius:2px;background:currentColor}
+.grip-layout button+button i{transform:rotate(90deg);margin-right:-3px}
+@container (max-width:540px){
+  .grip-layout span,#reset-set-view span{display:none}
+  .grip-layout button,#reset-set-view{width:42px;padding:0}
+  .grip-layout i:before,.grip-layout i:after{width:10px;height:10px}
+  .grip-layout button+button i{margin:0}
+  [data-kind=throw] .dialog-head:has(.grip-layout){gap:3px}
+}
+@container throw-window (max-height:575px){
+  .grip-layout button{height:26px;font-size:12px}
+  .grip-layout{padding:2px}
+}
 .set-stage{display:flex;flex-direction:column;gap:8px;grid-row:span 2;min-width:0}
 .set-preview{
   --inset:6px;--radius:16px;--height:auto;
@@ -2419,7 +2645,7 @@ dialog[data-kind=throw] .dialog-panel{
   .set-stage:has(.set-camera[hidden]) .set-preview canvas{width:min(99%,356px)}
 }
 @container throw-window (max-width:658px) and (orientation:portrait){
-  .set-stage:has(.set-camera[hidden]) .set-preview canvas{width:clamp(92px,calc((100cqh - 596px)*1.3),268px)}
+  .set-stage:has(.set-camera[hidden]) .set-preview canvas{width:clamp(92px,calc((100cqh - 615px)*1.3),246px)}
 }
 @container throw-window (orientation:landscape) and ((max-height:574px) or (max-width:658px)){
   .set-stage:has(.set-camera[hidden]) .set-preview canvas{width:min(97%,100cqh - 128px)}
@@ -2438,10 +2664,20 @@ dialog[data-kind=throw] .dialog-panel{
   .set-grouping input{height:24px}
   .set-stage:has(.set-camera:not([hidden])) .set-preview canvas{width:min(94%,max(42px,100cqh - 226px))}
 }
-dialog[data-kind=throw-hint] .dialog-panel{width:min(428px,100% - 20px);padding:12px 16px 16px}
+dialog[data-kind=throw-hint] .dialog-panel{
+  width:min(470px,100% - 20px);padding:12px 16px 16px;container:lesson / inline-size
+}
+.lesson-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;margin-bottom:14px;border-radius:12px;background:var(--bg)}
+.lesson-tabs button{font-size:14px;min-height:38px;border-radius:9px;color:var(--muted)}
+.lesson-settings dl{margin:0 0 14px}
+.lesson-settings dl div{padding:10px 0;border-top:1px solid var(--line)}
+.lesson-settings dt{display:flex;gap:7px;align-items:center;font-weight:700;font-size:15px}
+.lesson-settings .icon{height:18px;width:18px}
+.lesson-settings dt b{margin-left:auto;color:var(--gold)}
+.lesson-settings dd{margin:3px 0 0;color:var(--muted);font-size:14px;line-height:1.42}
 [data-kind=throw-hint] .dialog-head{margin-bottom:10px}
 .throw-demo{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #ffffff24;isolation:isolate}
-.throw-demo canvas{display:block;width:100%;height:clamp(170px,var(--vh) - 310px,322px)}
+.throw-demo canvas{display:block;width:100%;height:clamp(120px,var(--vh) - 436px,322px)}
 .demo-roll,.demo-finger{position:absolute;translate:-50% -50%;pointer-events:none}
 .demo-roll{
   display:flex;align-items:center;justify-content:center;gap:5px;left:80%;top:55%;
@@ -2453,15 +2689,42 @@ dialog[data-kind=throw-hint] .dialog-panel{width:min(428px,100% - 20px);padding:
 .demo-finger .icon{width:39px;height:39px;position:absolute;left:2px;top:7px;fill:white;stroke:#31291e;filter:drop-shadow(0 2px 3px #0009)}
 .demo-copy p{color:var(--ink);margin:14px 0 6px}
 .demo-copy b{color:var(--gold)}
-.demo-copy div{display:grid;grid-template-columns:1fr 1.28fr;gap:10px;margin-top:18px}
-@media(orientation:landscape) and (max-height:520px){
-  dialog[data-kind=throw-hint] .dialog-panel{width:min(670px,100% - 14px);padding:6px 12px 12px;max-height:calc(100% - 12px)}
+.demo-copy small{display:block;font-size:14px;color:var(--muted);line-height:1.47;margin-top:10px}
+.demo-copy{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.lesson-actions{display:grid;grid-template-columns:1fr 1.28fr;gap:10px;margin-top:18px}
+@media(min-width:620px) {
+  dialog[data-kind=throw-hint] .dialog-panel{width:min(802px,100% - 22px);padding:16px 20px 20px}
+  .throw-lesson:not([hidden]){display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(14px,3cqw,26px)}
+  .throw-demo canvas{height:100%;position:absolute;inset:0}
+  .throw-demo{min-height:min(43cqw,333px)}
+  .demo-copy p{margin:0 0 13px;font-size:17px;line-height:1.45}
+  .demo-copy small{font-size:15px;margin-top:13px}
+  .lesson-settings dl{display:grid;grid-template-columns:1fr 1fr;column-gap:26px}
+  .lesson-settings dl div{padding:14px 0}
+  .lesson-settings .fill{display:flex;margin-left:auto;width:calc(50% - 13px)}
+}
+@media(max-height:620px), (max-width:360px) {
+  dialog[data-kind=throw-hint] .dialog-panel{padding:6px 12px 12px;max-height:calc(100% - 12px)}
   [data-kind=throw-hint] .dialog-head{height:34px;margin-bottom:6px}
   [data-kind=throw-hint] h2{font-size:18px}
-  .throw-lesson{display:grid;grid-template-columns:minmax(0,1fr) minmax(214px,43%);gap:14px;align-items:center}
-  .throw-demo canvas{height:clamp(145px,var(--vh) - 78px,300px)}
-  .demo-copy p{font-size:14px;line-height:1.35;margin:0 0 6px}
-  .demo-copy div{margin-top:10px}
-  .demo-copy button{font-size:14px;padding:0 10px}
+  .lesson-tabs{margin-bottom:9px}
+  .lesson-tabs button{min-height:32px;font-size:13px}
+  .demo-copy p,.demo-copy small{font-size:14px;line-height:1.35;margin:7px 0}
+  .lesson-actions{margin-top:6px}
+  .lesson-actions button{font-size:14px;padding:0 10px}
   .demo-roll{width:75px;height:34px;font-size:14px}
+}
+@media(min-width:620px) and (max-height:520px) {
+  dialog[data-kind=throw-hint] .dialog-panel{display:grid;grid-template-columns:1fr;row-gap:6px}
+  [data-kind=throw-hint] .dialog-head{grid-area:1/1;margin:0;height:40px}
+  .lesson-tabs{grid-area:1/1;z-index:1;margin:0 48px 0 auto;align-self:center;width:min(62%,420px)}
+  .throw-demo{min-height:clamp(120px,var(--vh) - 80px,288px)}
+  .demo-copy p{margin-top:0}
+  .lesson-settings dl div{padding:7px 0}
+}
+@media(min-width:620px) and (max-height:320px) {
+  .throw-lesson:not([hidden]){grid-template-columns:.83fr 1fr}
+  .demo-copy>div:first-child{max-height:max(76px,var(--vh) - 128px);overflow:auto}
+  .demo-copy small,.demo-copy p{font-size:13px;margin-bottom:4px}
+  .lesson-actions button{min-height:34px}
 }
