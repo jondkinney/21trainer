@@ -240,14 +240,17 @@ dialog[data-kind=settings] .dialog-panel{
 .settings-page .setting small,.settings-note p{line-height:1.32;font-weight:500}
 .settings-page .fine{margin:8px 0 0}
 .settings-note{padding:18px 0;border-bottom:1px solid var(--line)}
-#update-label{display:block}
-#update-message:not(:empty){display:block;color:var(--gold);line-height:1.2}
-#update-message:empty{display:none}
+/* Size the row from the label and icon even when the status wraps. */
+.settings-page [data-do=check-update]{
+  display:grid;grid-template:1.32em / max-content minmax(0,1fr) auto;align-content:center;
+  gap:clamp(6px,2.3cqw,10px)
+}
+#update-message{display:block;margin:0;color:var(--gold);line-height:1.2;font-size:clamp(12px,3.2cqw,13px)}
 .settings-page .dealer-delay{padding-bottom:6px}
 @container settings (max-width:350px){
   .settings-tabs{gap:1px;padding:3px}
   .settings-tabs button{font-size:12px}
-  .settings-page .setting{font-size:15px}
+  .settings-page .setting{font-size:clamp(14px,5cqw,15px)}
 }
 @container settings (max-height:343px){
   .settings-page .setting{font-size:14px;padding:2px 0}
@@ -1514,8 +1517,13 @@ dialog :is(.horn-calls,.center-print,.dealer-pay,.guide-example).felt{
 .dealer-group{display:grid;justify-items:center;gap:6px}
 .dealer-group>div{display:flex;isolation:isolate}
 .dealer-group .casino-chip{--diameter:var(--disc)}
-.dealer-group .casino-chip+.casino-chip{margin-left:calc(-.15*var(--disc))}
+.dealer-group>div>*+*{margin-left:calc(-.15*var(--disc))}
 .dealer-group strong{color:var(--gold);font-size:13px;font-variant-numeric:tabular-nums}
+.bet-advice .dealer-count{--disc:clamp(33px,5.7vmin,38px)}
+.dealer-group button{touch-action:none;cursor:grab;border-radius:50%;--focus-radius:50%;-webkit-touch-callout:none}
+.dealer-group button:disabled{cursor:default;filter:saturate(.5) brightness(.8)}
+.dealer-group button[data-lifted]{cursor:grabbing;opacity:.25}
+.dealer-group button:focus-visible,.dealer-group button:enabled:hover{z-index:1;box-shadow:0 0 0 2px var(--gold)}
 @media(max-height:430px){
   .dealer-count{--disc:25px;gap:5px 10px}
   .dealer-group{gap:3px}
@@ -1547,7 +1555,8 @@ body:has(.chip-transfer) [data-bonus]{pointer-events:auto}
   animation:hold-edge var(--edge-hold) linear both
 }
 @keyframes hold-edge{0%,10%{opacity:0}18%,100%{opacity:1}100%{background-size:100% 3px}}
-.chip-transfer::after{content:attr(data-label)}
+.chip-transfer::after{content:attr(data-label);margin-left:var(--label-shift,0)}
+.chip-transfer[data-below]::after{bottom:auto;top:calc(100% + 7px)}
 .center-bets{grid-template-columns:.95fr 1.15fr 1.9fr .8fr;background:linear-gradient(#17362d88,#051b18a8)}
 .center-bets button{container:panel / size}
 .center-bets em{font:750 min(16cqw,13px) DM,sans-serif;color:#162828;background:var(--gold);padding:1px 4px;border-radius:12px}
@@ -2304,6 +2313,7 @@ body:has(.chip-transfer:not([data-fresh])) [data-return][data-drop]{
   box-shadow:inset 0 0 0 1px #dca56266,inset 0 -3px 3px #1d0b0591,0 3px 7px #0006
 }
 .chip-tray [data-chip],.player-rail [data-roll]{touch-action:none;cursor:grab;-webkit-touch-callout:none}
+.player-rail .rack-face,.player-rail .rack-face .chip-disc{pointer-events:auto}
 .player-rail:hover .rack-wood{filter:brightness(1.12)}
 .rack-groove{
   container:size-rail / size;display:flex;align-items:center;height:100%;padding:0 6px;overflow:hidden;
