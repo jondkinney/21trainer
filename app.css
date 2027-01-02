@@ -1294,10 +1294,11 @@ dialog :is(.horn-calls,.center-print,.dealer-pay,.guide-example).felt{
 .rack-line [data-do=clear-bets]{-webkit-touch-callout:none;touch-action:manipulation}
 .rack-line [data-do=clear-bets][data-empty]{color:var(--muted)}
 .rack-line [data-do=minimum]{color:var(--gold);font-weight:700}
-#table-minimum,#dice-count{
+#table-minimum,#dice-count,#peek-mode{
   background-color:var(--bg);border:1px solid var(--line);border-radius:10px;
   font:700 16px DM,sans-serif;color:var(--gold);height:42px;min-width:86px
 }
+#peek-mode{flex:none}
 .rack-line .live-bets{min-height:34px;padding:0 9px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
 .live-bets .icon,.point-label .icon,.dice-result .icon{width:14px;height:14px;color:var(--gold)}
 .point-label b,.dice-result em,.live-bets{display:flex;align-items:center;gap:5px}
@@ -1498,17 +1499,42 @@ dialog :is(.horn-calls,.center-print,.dealer-pay,.guide-example).felt{
 .hard-mode[aria-checked=true] b{color:#123831;background:var(--mint)}
 /* Dim a resting stack without letting the cloth show through its value. */
 .resting .casino-chip{filter:brightness(.76) saturate(.75)}
-/* A peek is purely visual. Leave the wager, button and point puck in place. */
-[data-peek] :is(.casino-chip,em){transition:translate .18s ease-out,opacity .14s;pointer-events:none}
-[data-peeking] :is(.casino-chip,em){translate:90% -15%;opacity:0}
-[data-peek]:not([data-peeking]) .casino-chip{
+/* Keep the bet and its print in place. The extra ring distinguishes a
+   single stack when Place, Come, and odds share the same number box. */
+[data-peeking]{--peek-yellow:#ffe25c}
+button[data-peeking]:not(.point-edge){outline:2px solid var(--peek-yellow);outline-offset:-2px}
+[data-peek] .casino-chip{
   pointer-events:auto;touch-action:none;cursor:grab;z-index:3;-webkit-touch-callout:none
 }
+[data-peeking] .casino-chip[data-peek-stack]{
+  outline:2px solid var(--peek-yellow);outline-offset:max(2px,var(--diameter)*.1);z-index:4
+}
+[data-peek] em{pointer-events:none}
 [data-peek] .casino-chip b{pointer-events:none}
 .tooltip:has(.dealer-count){
   max-width:min(475px,100vw - var(--safe-l) - var(--safe-r) - 20px);
   text-align:center;font-weight:700;background:#102a23;border-color:#9a885d
 }
+.bet-peek-layer{position:fixed;inset:0;z-index:10}
+.bet-peek{pointer-events:auto}
+.bet-peek .peek-close{
+  float:right;margin:-7px -10px 0 6px;width:34px;height:34px;border-radius:50%;color:var(--gold)
+}
+.bet-peek:has(.peek-close){min-height:44px}
+.bet-peek small{margin-top:6px;color:#d2ded7}
+.bet-peek .dealer-count{clear:both;--disc:clamp(33px,5.7vmin,38px)}
+.bet-peek[data-compact]{
+  max-width:calc(100vw - var(--safe-l) - var(--safe-r) - 20px);
+  padding:5px 10px;font-size:13px
+}
+.bet-peek[data-compact] .peek-close{margin:-5px -8px 0 3px;height:30px}
+.bet-peek[data-compact] small{font-size:12px;margin-top:3px}
+.bet-peek[data-compact] .dealer-count{
+  --disc:clamp(25px,6vmin,32px);gap:5px 7px;margin:4px -4px 0;
+  overflow:auto;padding:5px 4px 2px
+}
+.bet-peek[data-compact] .dealer-group{gap:2px}
+.bet-peek [data-aim]{z-index:1;box-shadow:0 0 0 3px var(--gold)}
 .dealer-count{
   --disc:clamp(27px,5.7vmin,38px);display:flex;flex-wrap:wrap;align-items:end;
   gap:10px 15px;justify-content:center;margin-top:10px;padding-top:10px;
@@ -1537,7 +1563,7 @@ button[data-peek]:is(:hover,:active):not(:disabled){transform:none;filter:none}
 button[data-peek]:has([data-dragging]),.felt :is([data-spot],[data-bonus])[data-drop]{
   box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 0 100vmax #fff6bb1c
 }
-[data-peek]:not([data-peeking]) .casino-chip[data-dragging]{z-index:6;cursor:grabbing;box-shadow:0 2px #0007,0 6px 12px #001a15bf,0 0 0 2px var(--gold)}
+[data-peek] .casino-chip[data-dragging]{z-index:6;cursor:grabbing;box-shadow:0 2px #0007,0 6px 12px #001a15bf,0 0 0 2px var(--gold)}
 :is(.craps-board,.printed-lines,.spread-print,.spread-bonuses>div):has(.casino-chip[data-moved]){overflow:visible}
 .casino-chip[data-lifted]{visibility:hidden}
 body:has(.chip-transfer) [data-bonus]{pointer-events:auto}
@@ -1720,7 +1746,8 @@ body:has(.chip-transfer) [data-bonus]{pointer-events:auto}
    An equal-depth tray takes less felt along the shorter edge. On very
    short screens two columns keep all five targets at least 44px wide. */
 @container play (width > 420px) and (aspect-ratio > 1) and ((height >= 236px) or (aspect-ratio > 2)){
-  .craps-felt{--height:100%;width:calc(100% - var(--tray))}
+  .craps-felt{--height:100%}
+  .craps-felt,.craps-play>.player-rail{width:calc(100% - var(--tray))}
   .craps-controls{
     position:absolute;inset:0 0 0 auto;width:var(--tray);height:100%;
     flex-direction:column;justify-content:center;gap:clamp(4px,25cqh - 55px,min(3cqh,26px));padding-left:clamp(6px,1cqw,14px)
@@ -2131,8 +2158,7 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
 
 /* Carry the same marks onto the main layout wherever the row has room. */
 .bet-print{display:flex;align-items:center;font-size:11px;--pips:16px}
-.center-bets [data-peek]:not([data-peeking]) .bet-print{display:none}
-.center-bets [data-peeking] em{position:absolute}
+.center-bets [data-peek] .bet-print{display:none}
 .bet-print .printed-flame{width:23px;height:24px;margin:0}
 [data-center=props] .bet-print i{width:17px;font-size:12px}
 [data-center=bonus] .bet-print i{
@@ -2146,7 +2172,7 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
 .center-face{display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center}
 .bonus-stakes{display:none;pointer-events:none}
 @container panel ((min-width:90px) and (min-height:36px)) or ((min-width:170px) and (min-height:26px)){
-  :not([data-peeking])>.center-face:has(+.bonus-stakes){display:none}
+  .center-face:has(+.bonus-stakes){display:none}
   .bonus-stakes{
     --stake-size:min(26cqw,55cqh,34px);
     position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;
@@ -2155,7 +2181,6 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
   [data-bonus]{position:relative;display:grid;grid-template-rows:auto var(--stake-size);justify-items:center;gap:min(5cqh,4px)}
   [data-bonus]+[data-bonus]::before{content:'·';position:absolute;left:0;translate:-50% 0}
   .bonus-stakes .casino-chip{pointer-events:auto;--diameter:var(--stake-size);font-size:calc(var(--diameter)*.3)}
-  [data-peeking] [data-bonus]>span:first-child,[data-peeking] [data-bonus]::before{visibility:hidden}
 }
 @container panel (min-width:170px) and (max-height:35px){
   .bonus-stakes{--stake-size:min(13cqw,77cqh);font-size:min(5.8cqw,12px)}
@@ -2168,8 +2193,8 @@ dialog[data-kind=center-bets]{padding-inline:var(--safe-l) var(--safe-r)}
 }
 @container panel (max-height:36px){
   .center-face{flex-direction:row;gap:3px}
-  .center-bets :not([data-peeking])>.center-face .center-title:has(+em){font-size:0}
-  :not([data-peeking])>.center-face .center-title:has(+em):before{content:attr(data-short);font-size:min(16cqw,10px)}
+  .center-bets .center-face .center-title:has(+em){font-size:0}
+  .center-face .center-title:has(+em):before{content:attr(data-short);font-size:min(16cqw,10px)}
   .center-bets em{font-size:10px;padding:1px 2px}
 }
 @container panel (max-width:129px){
@@ -2279,9 +2304,8 @@ body:has(.craps-table.expanded) .bar{max-width:min(2012px,calc(2.1 * var(--vh) -
 .expanded .spread-any .printed-band .casino-chip{top:calc(50% - var(--diameter)/2);right:3%}
 .expanded .center-print .horn-circle:has(.casino-chip){padding:0}
 
-/* The long table leaves a full player station below Pass. On tall phones
-   the rail fits between the felt and the stake buttons. */
-.player-rail{display:none;--focus-radius:12px;align-items:center;gap:clamp(8px,1cqw,16px)}
+/* The long table leaves a full player station below Pass. */
+.player-rail{display:none;width:100%;--focus-radius:12px;align-items:center;gap:clamp(8px,1cqw,16px)}
 .player-rail .rack-wood{flex:1;min-width:0}
 .rail-total{font-size:clamp(14px,1.25cqw,20px);font-variant-numeric:tabular-nums;color:var(--gold);white-space:nowrap}
 .expanded .player-rail{
@@ -2295,9 +2319,28 @@ body:has(.craps-table.expanded) .bar{max-width:min(2012px,calc(2.1 * var(--vh) -
   .rack-line [data-do=practice]{font-size:12px}
 }
 .expanded .roll-history{margin-left:calc((100% - var(--tray)) * .48);margin-right:var(--tray);justify-content:flex-end}
-@container play (min-height:620px) and (aspect-ratio <= 1){
-  .craps-table:not(.expanded) .craps-felt{--height:calc(100% - var(--tray) - 52px)}
-  .craps-table:not(.expanded) .player-rail{display:flex;width:100%;height:46px;margin-top:6px}
+/* On Duo the safe insets can put the stake buttons beside the felt in
+   portrait. Reserve the same rail below it whichever edge they occupy. */
+@media (orientation:portrait){
+  @container play (min-height:620px){
+    .craps-table:not(.expanded) .craps-felt{height:calc(var(--height) - 52px)}
+    .craps-table:not(.expanded) .player-rail{display:flex;height:46px;margin-top:6px}
+  }
+}
+/* In unfolded landscape the betting actions fit between the brand and
+   the guide. Give their former row to the rack, keeping the entire felt. */
+@media (min-width:940px) and (max-width:1050px) and (min-height:625px) and (max-height:700px){
+  body[data-game=craps]:has(#warning[hidden]) .bar{gap:14px}
+  body[data-game=craps]:has(#warning[hidden]) .table-guide{margin-left:auto}
+  body[data-game=craps] .availability{width:104px;font-size:12px;gap:5px}
+  body[data-game=craps] .availability:after{margin:0 4px}
+  body[data-game=craps] .availability .icon{display:none}
+  #warning[hidden] ~ main .craps-table{position:relative;padding-top:3px}
+  #warning[hidden] ~ main .rack-line{position:absolute;inset:auto 280px 100% 150px;height:var(--header);gap:8px}
+  #warning[hidden] ~ main .rack-line button{min-width:44px;min-height:44px;font-size:13px;gap:5px}
+  #warning[hidden] ~ main .rack-line b{font-size:15px}
+  #warning[hidden] ~ main .player-rail{display:flex;position:absolute;top:calc(100% + 4px);height:calc(var(--rack) - 7px)}
+  #warning[hidden] ~ main .roll-history{margin-top:calc(var(--rack) - 3px)}
 }
 body:has(.chip-transfer:not([data-fresh])) [data-return]{
   border-radius:10px;outline:1px dashed #f4cf8ba1;outline-offset:2px
@@ -2602,26 +2645,33 @@ dialog[data-kind=throw]::before{
   .settings-page:has(.throw-range,#table-minimum) small{display:none}
   .settings-page:has(.throw-range,#table-minimum) .setting{padding-block:0;min-height:38px}
 }
+@container settings (max-height:455px){
+  .settings-page:has(#table-minimum) .setting{min-height:32px}
+  #table-minimum,#peek-mode{height:30px}
+}
 @container settings (max-height:415px){
-  .settings-page:has(.throw-range,#table-minimum) .setting{min-height:32px}
-  #table-minimum,#dice-count{height:30px}
+  .settings-page:has(.throw-range) .setting{min-height:32px}
+  #dice-count{height:30px}
   .throw-range.setting{grid-template-columns:8.2em minmax(0,1fr) 4em;font-size:14px;column-gap:6px}
   .throw-range input{grid-area:1/2}
   .throw-range output{align-self:center}
 }
-@container settings (max-height:280px){
-  .settings-page:has(#table-minimum) .setting{min-height:30px}
+@container settings (max-height:300px) and (min-width:430px){
+  .settings-page:not([hidden]):has(#table-minimum){
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(4,1fr);column-gap:16px
+  }
+  .settings-page:has(#table-minimum) .setting:nth-child(5){border-top:0}
+  .setting:has(#peek-mode){flex-direction:column;align-items:start;gap:2px}
+  #peek-mode{font-size:14px}
 }
 @container settings (max-height:246px) and (min-width:430px){
-  .settings-page:not([hidden]):has(.throw-range,#table-minimum){
+  .settings-page:not([hidden]):has(.throw-range){
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(3,1fr);column-gap:16px
   }
   .throw-range.setting{grid-template-columns:1fr auto}
   .throw-range input{grid-area:2/1/auto/-1;height:24px}
   .settings-page:has(.throw-range) .setting:last-child{grid-area:3/1/4/-1}
-  .settings-page:not([hidden]):has(#table-minimum){grid-template-rows:repeat(4,1fr)}
-  .settings-page:has(.throw-range) .setting:nth-child(3),
-  .settings-page:has(#table-minimum) .setting:nth-child(5){border-top:0}
+  .settings-page:has(.throw-range) .setting:nth-child(3){border-top:0}
 }
 #cancel-throw{
   position:absolute;left:50%;translate:-50% -50%;width:46px;height:46px;border-radius:50%;background:#301b19f7;
