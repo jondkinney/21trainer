@@ -1,7 +1,7 @@
 const prefix = '21trainer:' + self.registration.scope + ':'
-const version = '7c262f92cd493449'
+const version = '21f2c1d829c2b5d7'
 const current = prefix + version
-const files = ["./app.css","./app.js","./dm-sans.woff2","./felt.png","./font-license.txt","./icon-180.png","./icon-192.png","./icon-512.png","./icon.svg","./index.html","./manifest.webmanifest"]
+const files = ["./app.css","./app.js","./dm-sans.woff2","./felt.png","./font-license.txt","./hand-license.txt","./icon-180.png","./icon-192.png","./icon-512.png","./icon.svg","./index.html","./manifest.webmanifest"]
 
 self.addEventListener('message', event => {
   if (event.data === '21trainer:version') event.ports[0]?.postMessage(version)
