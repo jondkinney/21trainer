@@ -2858,6 +2858,31 @@ dialog.set-editor[data-kind=throw]::before{background:#04090870}
 .throw-choice [role=group]>div{display:flex;gap:10px}
 .throw-choice button{font-size:14px;height:44px;min-width:94px;padding:0 8px}
 .throw-choice #fresh{border:1px solid #ffffff0c;background:#ffffff0c;border-radius:10px}
+.throw-confetti{
+  position:absolute;inset:0;overflow:hidden;border-radius:12px;pointer-events:none;
+  container:confetti / size;user-select:none;-webkit-user-select:none
+}
+.throw-confetti i{
+  position:absolute;top:0;left:0;width:clamp(4px,1.25cqmin,9px);height:clamp(9px,2.9cqmin,19px);border-radius:1px
+}
+.throw-confetti span{
+  position:absolute;left:50%;top:48%;translate:-50% -50%;z-index:1;
+  font-size:clamp(44px,18cqmin,112px);line-height:1.26;filter:drop-shadow(0 5px 6px #0007);
+  animation:throw-zany .85s ease-out;transition:top .3s,translate .3s,font-size .3s
+}
+.throw-choice:not([hidden])+.throw-confetti span{
+  top:calc(50% - 65px);translate:-50% -100%;font-size:clamp(26px,40cqh - 60px,72px)
+}
+.throw-choice:has(+.throw-confetti) [role=group]{z-index:1}
+@container confetti (max-height:220px){
+  .throw-choice:not([hidden])+.throw-confetti span{top:50%;left:calc(50% - 84px);translate:-50% -84%;font-size:23px}
+}
+@keyframes throw-zany{
+  from{transform:scale(.15) rotate(-40deg)}
+  35%{transform:scale(1.22) rotate(14deg)}
+  60%{transform:scale(.95) rotate(-9deg)}
+  80%{transform:scale(1.05) rotate(5deg)}
+}
 @container (max-width:490px){
   .throw-readout{font-size:14px;min-height:52px}
   .throw-readout span{font-size:13px}
