@@ -1688,11 +1688,13 @@ body:has(.chip-transfer) [data-bonus]{pointer-events:auto}
   .craps-board .hardways,.craps-board .center-bets{
     grid-template-columns:1fr 1fr;border-left:2px solid var(--paint)
   }
-  .craps-board .hardways{grid-area:1/2/4/3;grid-template-rows:.68fr 1fr 1fr;border-top:0}
+  .craps-board .hardways{grid-area:1/2/4/3;grid-template-rows:.68fr 1fr 1fr;border-top:0;reading-flow:grid-rows}
   .craps-board .hard-mode{grid-column:span 2;flex-direction:row;gap:9px}
   .hard-mode span{font-size:.92em}
+  /* Pair the 9-to-1 hardways above the 7-to-1 pair on a two-column felt. */
+  .craps-board .hardways [data-spot=hard4]{grid-area:3/1}
   .craps-board .hardways .bet-area{border-top:1px solid var(--paint)}
-  .craps-board .hardways .bet-area:nth-child(even),.center-bets button:nth-child(odd){border-left:none}
+  .craps-board .hardways :is([data-spot=hard6],[data-spot=hard4]),.center-bets button:nth-child(odd){border-left:none}
   .craps-board .center-bets{grid-area:4/2/6/3;grid-template-rows:1fr 1fr}
   .center-bets button:nth-child(n+3){border-top:1px solid var(--paint)}
   .number-mode{flex-direction:row}
